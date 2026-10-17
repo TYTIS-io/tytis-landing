@@ -50,3 +50,25 @@ License retained at `licenses/react-bits.txt` (MIT + Commons Clause). Adaptation
 ## Validation
 
 Production Vite build passes. Static asset references checked; transparent device WebP verified. Desktop/mobile CSS and reduced-motion rules implemented. Browser preview was denied by the browser permission gate, so visual browser inspection and interactive runtime checks remain unverified. No deployment has been made.
+
+
+## Founder profiles and product film
+
+Edit `src/content/founders.js`: two draft profiles, with no invented names,
+credentials or photographs. Replace name, role and background; set `photo` to a
+local `/founders/name.webp` path when ready. The portrait slots use a shared
+midnight constellation background until a photo exists.
+
+Background template (2–3 sentences):
+> [Name] brings [relevant experience] to Tytis. They lead [responsibility],
+> focused on [customer problem]. [One sentence on motivation].
+
+The #demo section uses the existing 85-second narrated actual-app film in
+`public/media/tytis-product-demo.mp4`, with a local poster, English WebVTT captions
+and expandable transcript. It is an edited public-data replay of an earlier app
+build, not a live performance test; its disclosure remains visible. Native video
+controls, inline mobile playback and no autoplay. `preload="none"` avoids loading
+the MP4 before the viewer requests it.
+
+Founder text is intentionally a draft. Rebuild with `npm run build`; deploy all
+of `dist/`, including its media directory.
