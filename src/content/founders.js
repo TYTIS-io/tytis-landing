@@ -3,8 +3,8 @@
 // Background template: "[Name] brings [relevant experience] to Tytis.
 // They lead [responsibility], focused on [customer problem]. [Motivation]."
 export const founders = [
- {id:'01', name:'Founder name', role:'Co-founder · role to come', photo:null,
+ {id:'01', name:'Founder name', role:'Co-founder · role to come', photo:'/Users/kyky/Desktop/Code/tytis-landing/public/founders/Donovan-Founder.jpeg',
  background:'A short background will go here: relevant experience, what they lead at Tytis, and why building for independent retailers matters to them.'},
- {id:'02', name:'Founder name', role:'Co-founder · role to come', photo:null,
+ {id:'02', name:'Founder name', role:'Co-founder · role to come', photo:'/Users/kyky/Desktop/Code/tytis-landing/public/founders/Mikyla-Founder.jpeg',
  background:'A short background will go here: relevant experience, what they lead at Tytis, and the perspective they bring to the team.'},
 ];
