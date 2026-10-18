@@ -1,10 +1,15 @@
-// Draft profiles: replace these fields when founder details are ready.
-// photo: a local public asset such as "/founders/name.webp".
-// Background template: "[Name] brings [relevant experience] to Tytis.
-// They lead [responsibility], focused on [customer problem]. [Motivation]."
+// Backgrounds supplied in the founders' resumes and updates.
 export const founders = [
- {id:'01', name:'Founder name', role:'Co-founder · role to come', photo:'/founders/Donovan-Founder.jpeg',
- background:'A short background will go here: relevant experience, what they lead at Tytis, and why building for independent retailers matters to them.'},
- {id:'02', name:'Founder name', role:'Co-founder · role to come', photo:'/founders/Mikyla-Founder.jpeg',
- background:'A short background will go here: relevant experience, what they lead at Tytis, and the perspective they bring to the team.'},
+ {
+  id:'01', name:'Donovan Butler', role:'Co-founder', photo:'/founders/Donovan-Founder.jpeg',
+  focus:'Machine Learning. Observability. Security.',
+  background:'Donovan’s AI research spans machine learning and computer vision. At BNY, he worked on enterprise observability and data warehousing. As a founding engineer at Engevity, he built fast on-device diagnostics and real-time data pipelines. His cybersecurity experience includes testing cloud infrastructure and strengthening security monitoring at Fresno State.',
+  linkedin:'https://www.linkedin.com/in/donovan-butler/',
+ },
+ {
+  id:'02', name:'Mikyla Staton', role:'Co-founder', photo:'/founders/Mikyla-Founder.jpeg',
+  focus:'Surveillance. Evidence. Response.',
+  background:'Mikyla knows the work behind the camera feed. At the Fresno State Police Department, she monitored surveillance, coordinated incident response over radio, and securely logged digital evidence. Her cybersecurity work includes building threat-detection systems and tools that help explain security alerts—experience relevant to reviewing incidents and handling evidence at Tytis.',
+  linkedin:'https://www.linkedin.com/in/mikyla-staton-a523862b6/',
+ },
 ];

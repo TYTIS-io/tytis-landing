@@ -54,14 +54,17 @@ Production Vite build passes. Static asset references checked; transparent devic
 
 ## Founder profiles and product film
 
-Edit `src/content/founders.js`: two draft profiles, with no invented names,
-credentials or photographs. Replace name, role and background; set `photo` to a
-local `/founders/name.webp` path when ready. The portrait slots use a shared
-midnight constellation background until a photo exists.
-
-Background template (2–3 sentences):
-> [Name] brings [relevant experience] to Tytis. They lead [responsibility],
-> focused on [customer problem]. [One sentence on motivation].
+Edit `src/content/founders.js` for Donovan Butler and Mikyla Staton's profiles,
+local portraits, short bios, and LinkedIn links. Copy is
+based on the supplied August 2026 resume (Mikyla), CV (Donovan), and subsequent
+user-provided updates. Both profiles omit standalone achievement/stat blocks.
+Donovan's bio describes AI research without a duration and includes
+the user-supplied BNY data-warehousing experience, enterprise observability,
+founding engineering work at Engevity, and cloud security testing and monitoring.
+Unrelated project metrics are omitted. Mikyla's bio focuses on surveillance,
+evidence, and security alerts.
+Both founders use the confirmed co-founder title; no executive titles, completed
+degrees, or pending certifications are inferred from their resumes.
 
 The #demo section uses the existing 85-second narrated actual-app film in
 `public/media/tytis-product-demo.mp4`, with a local poster, English WebVTT captions
@@ -70,5 +73,5 @@ build, not a live performance test; its disclosure remains visible. Native video
 controls, inline mobile playback and no autoplay. `preload="none"` avoids loading
 the MP4 before the viewer requests it.
 
-Founder text is intentionally a draft. Rebuild with `npm run build`; deploy all
+Rebuild with `npm run build`; deploy all
 of `dist/`, including its media directory.
