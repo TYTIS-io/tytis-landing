@@ -1,0 +1,35 @@
+TYTIS — 30-SECOND ACTUAL-APP DEMO
+HUMAN VOICE ACTOR SCRIPT
+
+Pronunciation: TYTIS = TIE-tiss (confirmed by founder).
+Direction: warm, grounded and conversational. Speak to a store owner, not an
+announcer's booth. Light curiosity at the start; confidence without hype.
+Let the short sentences breathe. Don't speed up to fill every second.
+Target about 125–140 words per minute during spoken phrases; timing windows
+include the natural pauses. Finish the last line by 29.0 seconds and leave
+the end card on screen through 30.0. No need to read UI labels or headings.
+
+00:00–00:04  HOOK / Camera footage is visible from the first frame
+“Your cameras see the moment. Tytis connects the story.”
+
+00:04–00:08.5  POSSIBLE MATCH / Alert clip close-up
+“Spot a possible watchlist match. Review the clip.”
+
+00:08.5–00:13.5  HUMAN VERIFICATION / Photos, then real verification choices
+“Compare the photos. Your team makes the call.”
+
+00:13.5–00:19  REVIEW / Recorded playback and timeline
+“Find relevant footage, without scrubbing through the whole day.”
+
+00:19–00:24.5  CASE / Visit history, preserved evidence, contextual notes
+“Keep visits, clips, and notes together in one case.”
+
+00:24.5–00:30  LOCAL PROCESSING + INVITATION / End card
+“Core processing stays on site. Request a Tytis walkthrough.”
+
+RECORDING DELIVERY
+One clean mono WAV, 48 kHz / 24-bit, no music, heavy processing or reverb.
+Also provide one natural continuous take plus a separate take for each cue.
+The picture edit is locked at exactly 30 seconds. A clean picture-only master
+and current narration stems are included in the production delivery folder.
+No claim that matches establish identity or wrongdoing; the team verifies.

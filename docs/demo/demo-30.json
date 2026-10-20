@@ -1,0 +1,14 @@
+{
+  "duration": 30,
+  "fps": 30,
+  "voice": "af_heart",
+  "pronunciation": "TIE-tiss (Titus spelling used only as a synthesis pronunciation aid)",
+  "scenes": [
+    {"start":0,"end":4,"kind":"hook","headline":"Your cameras. A clearer case.","text":"Your cameras see the moment. Tytis connects the story.","captions":["Your cameras see the moment.","Tytis connects the story."]},
+    {"start":4,"end":8.5,"kind":"alert","headline":"Know when to look.","text":"Spot a possible watchlist match. Review the clip.","captions":["Spot a possible watchlist match.","Review the clip."]},
+    {"start":8.5,"end":13.5,"kind":"verify","headline":"Your team makes the call.","text":"Compare the photos. Your team makes the call.","captions":["Compare the photos.","Your team makes the call."]},
+    {"start":13.5,"end":19,"kind":"review","headline":"Find the moment that matters.","text":"Find relevant footage, without scrubbing through the whole day.","captions":["Find relevant footage,","without scrubbing through the whole day."]},
+    {"start":19,"end":24.5,"kind":"case","headline":"Keep the story together.","text":"Keep visits, clips, and notes together in one case.","captions":["Keep visits, clips, and notes","together in one case."]},
+    {"start":24.5,"end":30,"kind":"cta","headline":"See Tytis in your store.","text":"Core processing stays on site. Request a Tytis walkthrough.","captions":["Core processing stays on site.","Request a Tytis walkthrough."]}
+  ]
+}

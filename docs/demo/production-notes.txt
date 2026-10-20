@@ -1,0 +1,61 @@
+TYTIS / 30 SECOND LANDING-PAGE DEMO
+
+Editorial direction
+Show actual product immediately, then one coherent path from alert to human
+verification to recorded-footage review to case context. End with one CTA.
+No long intro, chapter narration, stock footage, music stings or fake UI.
+Titles communicate the outcome while the actual controls remain visible.
+The image is 1920x1080 at 30fps, exactly30 seconds, H264/yuv420p with AAC.
+The actual captured camera playback retains the capture's source timing.
+Other shots are real app screenshots with editorial cuts and modest pans.
+It does not represent an uninterrupted live workflow or inference benchmark.
+
+Provenance and limits
+Alert, comparison, verification and case screenshots were refreshed Oct19
+from the current Umbra app against a new isolated copy of the public demo store.
+One demo case note was saved through the actual UI in that copy.
+Review playback uses Oct16 captures from Umbra/output/demo-video/captures,
+recorded using public ChokePoint replay footage. Some interface details differ,
+as disclosed below the player. No customer data, external communications,
+new alerts or exported evidence downloads were generated.
+The case export control is visible; no completed download is claimed.
+No external product video, soundtrack or third-party artwork is embedded.
+Brand is the original raster PNG with background pixels removed, not a redraw.
+
+Narration
+Kokoro82M v1.0 int8 / af_heart voice, generated locally with kokoro-onnx.
+A new neural voice replaces the old macOS Samantha voice. It is still synthetic,
+not a human recording or voice clone. Confirmed TIE-tiss pronunciation uses
+“Titus” solely as a synthesis spelling aid. The transcript spells TYTIS normally.
+Phrases synthesized at relaxed speed0.94; no whole-video playback acceleration.
+Optional human script: voiceover-script.txt. The silent picture master can be
+revoiced without recapturing the app. No paid speech account was used.
+Model license: Apache2.0; kokoro-onnx: MIT.
+https://huggingface.co/hexgrad/Kokoro-82M
+https://github.com/thewh1teagle/kokoro-onnx
+
+Reference research (structure and pacing only; nothing copied)
+Wistia, “3 Best Practices for Creating Compelling Product Page Videos”:
+show the product early, answer why it is useful, and structure a narrative.
+https://wistia.com/blog/product-video-best-practices
+Wistia, “How to Choose the Right Marketing Video Length for Any Goal”:
+short promotion with a clear message upfront; duration serves placement.
+https://wistia.com/blog/optimal-video-length
+Linear, “Intro to Linear”: official product-education reference reviewed.
+https://linear.app/learn/intro-to-linear
+
+Website integration
+ProductDemo.jsx reads the same scene JSON used by the renderer, keeping its
+transcript consistent. New media filenames bypass cached85-second files.
+Video starts only on user interaction, with sound enabled; captions selectable
+and on by default. Captions are VTT only, not also burned into the picture.
+The browser's captions, mute, playback and fullscreen controls remain native.
+A visible download fallback exists for playback errors.
+
+Rebuild (macOS)
+Python3.12 with Pillow, numpy, soundfile and kokoro-onnx; ffmpeg on PATH.
+Download the int8 model and voices from the kokoro-onnx model-files-v1.1 release.
+python scripts/render_demo_30.py --captures /path/to/captures --current-captures /path/to/refreshed-captures --models /path/to/models
+Output public/media; temporary picture/audio/timing output under output/demo-30.
+The source capture collection and model weights stay outside this Git repo.
+The voiceover text in public/media mirrors docs/demo/voiceover-script.txt.

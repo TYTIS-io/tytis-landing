@@ -8,13 +8,13 @@ export default function Hero({onContact}) {
    <div className="hero-copy">
     <h1>Your cameras.<br/><span>A clearer case.</span></h1>
     <p className="hero-description">Find relevant footage. Bring clips, visit history, and notes together. Tytis connects the evidence with the compatible cameras you already have.</p>
-    <div className="hero-actions"><button className="button primary" onClick={onContact}>Request a walkthrough <ArrowUpRight size={18}/></button><a className="text-link" href="#demo">Watch the 85-second demo <ArrowRight size={16}/></a></div>
+    <div className="hero-actions"><button className="button primary" onClick={onContact}>Request a walkthrough <ArrowUpRight size={18}/></button><a className="text-link" href="#demo">Watch the 30-second demo <ArrowRight size={16}/></a></div>
     <p className="hero-next-step">We’ll review your camera setup and walk you through the app.</p>
     <div className="hero-social-proof"><strong>Join <span>50+</span> users</strong></div>
    </div>
    <figure className="hero-app-preview">
     <div className="hero-preview-bar"><span className="mini-brand">TYTIS / IN ACTION</span><span>ACTUAL APP</span></div>
-    <a className="hero-preview-link" href="#demo" aria-label="Watch the 85-second Tytis product demo"><img src="/media/tytis-app-preview.jpg" alt="Tytis Review screen with recorded camera footage, events, and a timeline, from the public-data demo" fetchPriority="high"/><span className="hero-play"><Play size={18} fill="currentColor"/> Watch the walkthrough <span>01:25</span></span></a>
+    <a className="hero-preview-link" href="#demo" aria-label="Watch the 30-second Tytis product demo"><img src="/media/tytis-app-preview.jpg" alt="Tytis Review screen with recorded camera footage, events, and a timeline, from the public-data demo" fetchPriority="high"/><span className="hero-play"><Play size={18} fill="currentColor"/> Watch the walkthrough <span>00:30</span></span></a>
     <figcaption>Recorded in the Tytis app using public demo footage. The edited walkthrough shows an earlier interface.</figcaption>
     <div className="hero-preview-outcomes"><span><Check size={15}/> Review a match</span><span><Check size={15}/> Find footage</span><span><Check size={15}/> Build a case</span></div>
    </figure>
