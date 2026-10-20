@@ -1,0 +1,24 @@
+TYTIS LANDING PAGE SEO
+
+Production URL: https://tytis.io/
+
+Run npm run build to generate the complete page HTML in dist/index.html.
+React hydrates that HTML for the contact dialog, tabs, and navigation.
+Run npm run check:seo after building to check metadata, content, schema,
+crawler files, public media references, and em-dash removal.
+
+Metadata and structured data are maintained in scripts/seo.mjs.
+The sitemap lists the single canonical page, not its section anchors.
+robots.txt allows crawlers; it does not guarantee indexing or grant access
+beyond the public website. No special AI crawler restriction is configured.
+
+The social preview uses the original logo and an actual app preview.
+Its source is scripts/create_social_preview.py (Pillow, local artwork tool).
+The generated JPEG is committed; production builds do not need Python.
+
+After deployment, the site owner can verify tytis.io in Google Search Console,
+submit https://tytis.io/sitemap.xml, and inspect the homepage URL. No account
+verification token is fabricated or included in this repository. Search engines
+control indexing, ranking, and whether structured data appears in results.
+VideoObject describes the existing demo; this landing page is not a dedicated
+video watch page, so a video search result is not assured.

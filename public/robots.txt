@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://tytis.io/sitemap.xml

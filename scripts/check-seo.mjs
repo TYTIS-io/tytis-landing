@@ -1,0 +1,27 @@
+import assert from 'node:assert/strict';
+import {readFile,stat} from 'node:fs/promises';
+import {site} from './seo.mjs';
+const html=await readFile('dist/index.html','utf8');
+assert(!html.includes('<!--seo-head-->'),'Unexpanded metadata placeholder');
+assert(!html.includes('<div id="root"></div>'),'Page content must be pre-rendered');
+assert.equal((html.match(/<h1\b/g)||[]).length,1,'One primary page heading');
+for(const text of ['Donovan Butler','Mikyla Staton','id="demo"','id="how"','id="privacy"','name="walkthrough"','netlify-honeypot="bot-field"']) assert(html.includes(text),`Missing public content: ${text}`);
+assert(html.includes(`<link rel="canonical" href="${site.url}"`));
+for(const tag of ['description','robots','twitter:card','twitter:title','twitter:image','og:title','og:url','og:image','og:image:alt']) assert(new RegExp(`<meta (?:name|property)="${tag}" content="[^"]+"`).test(html),`Missing metadata: ${tag}`);
+const data=JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
+const graph=data['@graph'];
+const ids=new Set(graph.map(node=>node['@id']));
+function references(value){if(!value||typeof value!=='object')return;if(value['@id']&&Object.keys(value).length===1)assert(ids.has(value['@id']),`Broken schema reference ${value['@id']}`);Object.values(value).forEach(references);}
+references(data);
+for(const type of ['Organization','WebSite','WebPage','VideoObject'])assert(graph.some(node=>node['@type']===type));
+const video=graph.find(node=>node['@type']==='VideoObject');
+assert.equal(video.duration,'PT30S');
+assert(video.transcript.length>100,'Video needs its actual transcript');
+for(const url of [site.image,video.contentUrl,...video.thumbnailUrl,graph[0].logo])assert((await stat(`dist${new URL(url).pathname}`)).size>0,`Missing public asset: ${url}`);
+const robots=await readFile('dist/robots.txt','utf8');
+const sitemap=await readFile('dist/sitemap.xml','utf8');
+assert(robots.includes('User-agent: *')&&robots.includes(`Sitemap: ${site.url}sitemap.xml`));
+assert(!robots.includes('Disallow: /'));
+assert(sitemap.includes(`<loc>${site.url}</loc>`));
+for(const path of ['dist/index.html','dist/media/tytis-demo-30-voiceover.txt','dist/media/tytis-demo-30-transcript.txt','dist/media/tytis-demo-30.vtt']) assert(!/\u2014|&mdash;|&#(?:8212|x2014);/i.test(await readFile(path,'utf8')),`Em dash remains in ${path}`);
+console.log('SEO checks passed: pre-rendered content, metadata, linked schema, public media, crawler files, and em-dash removal.');

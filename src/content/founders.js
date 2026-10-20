@@ -9,7 +9,7 @@ export const founders = [
  {
   id:'02', name:'Mikyla Staton', role:'Co-founder', photo:'/founders/Mikyla-Founder.jpeg',
   focus:'Surveillance. Evidence. Response.',
-  background:'Mikyla knows the work behind the camera feed. At the Fresno State Police Department, she monitored surveillance, coordinated incident response over radio, and securely logged digital evidence. Her cybersecurity work includes building threat-detection systems and tools that help explain security alerts—experience relevant to reviewing incidents and handling evidence at Tytis.',
+  background:'Mikyla knows the work behind the camera feed. At the Fresno State Police Department, she monitored surveillance, coordinated incident response over radio, and securely logged digital evidence. Her cybersecurity work includes building threat-detection systems and tools that help explain security alerts. This experience is relevant to reviewing incidents and handling evidence at Tytis.',
   linkedin:'https://www.linkedin.com/in/mikyla-staton-a523862b6/',
  },
 ];
