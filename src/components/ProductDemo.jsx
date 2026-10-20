@@ -7,10 +7,10 @@ export default function ProductDemo(){
   <div className="section-head reveal"><div className="eyebrow">SEE TYTIS IN ACTION</div>
    <h2 id="demo-title">From the alert.<br/><span>To the bigger picture.</span></h2>
    <p>A short walkthrough of the actual app.<br/>See how the moments come together.</p></div>
-  <figure className="demo-player reveal"><div className="demo-player-top"><span><Play size={13} fill="currentColor"/> PRODUCT WALKTHROUGH</span><span>01:25 · SOUND ON</span></div>
-   <video controls playsInline preload="none" poster="/media/tytis-demo-poster.jpg" aria-label="Tytis narrated product walkthrough" aria-describedby="demo-description" onError={()=>setFailed(true)}>
+  <figure className="demo-player reveal"><div className="demo-player-top"><span><Play size={13} fill="currentColor"/> PRODUCT WALKTHROUGH</span><span>01:25 · CAPTIONS AVAILABLE</span></div>
+   <video controls playsInline muted preload="none" poster="/media/tytis-demo-poster.jpg" aria-label="Tytis narrated product walkthrough" aria-describedby="demo-description" onError={()=>setFailed(true)}>
     <source src="/media/tytis-product-demo.mp4" type="video/mp4"/>
-    <track kind="captions" src="/media/tytis-product-demo.vtt" srcLang="en" label="English"/>
+    <track kind="captions" src="/media/tytis-product-demo.vtt" srcLang="en" label="English" default/>
     Your browser cannot play this video. <a href="/media/tytis-product-demo.mp4">Download the walkthrough</a>.
    </video><figcaption id="demo-description">Recorded in the actual Tytis app using public demo footage. This edited walkthrough shows an earlier interface.</figcaption>
   </figure>

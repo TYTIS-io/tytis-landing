@@ -22,6 +22,10 @@ Production build: `npm run build`. Preview the output: `npm run preview`.
 - Reduced motion respected; subtle React Bits SpotlightCard lighting in the workflow preview.
 - The device bears only the TYTIS wordmark, without the symbol.
 
+The hero leads with footage search and organized evidence, a frame from the actual-app film, and the user-confirmed 50+ product-user count. The preview frame is extracted at 00:35 from the existing film; it retains the public-data replay context. Contact CTAs consistently request a walkthrough and explain that camera compatibility is reviewed.
+
+`src/components/Research.jsx` presents qualitative survey findings without visible statistics, separately from product adoption. Underlying source counts: 38/56 student respondents selected insufficient monitoring as a campus-safety gap (68%, rounded), and 44/56 chose real-time detection and alerts as what would make them feel more secure (79%, rounded). The expandable source note includes audience categories, question wording, and limitations without displaying counts. These findings describe perceptions, not retailer-wide demand or measured product performance. Dates and recruitment details were not supplied; update the methodology note when confirmed. Do not add respondent contact details or sensitive personal accounts to the website.
+
 ## Contact / Netlify Forms
 
 All four contact buttons open an on-site walkthrough request dialog. Required fields: name, email, store; optional message. Submission stays on the page with pending, success and failure states. A request is not a booked appointment. No Gmail redirects. A mailto fallback appears only after a submission failure.

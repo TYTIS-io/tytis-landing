@@ -6,4 +6,5 @@
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.reveal{opacity:1;transform:none;transition:none}.hero-box{animation:none}*,*::before,*::after{transition:none!important;animation:none!important}.spotlight-card__light,.spotlight-card__edge,.spotlight-card__grain{display:none}}
 
 /* Keep semantic hidden elements hidden when component layout sets display. */
+.hero-social-proof{display:inline-flex;align-items:center;gap:9px;color:var(--blue);font-size:12px;line-height:1.5}
 [hidden] { display: none !important; }
