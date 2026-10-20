@@ -9,10 +9,12 @@ import ProductDemo from './components/ProductDemo';
 import Founders from './components/Founders';
 import Hero from './components/Hero';
 import Research from './components/Research';
+import {installSectionNavigation} from './sectionNavigation';
 import './sections.css';
 
 const Arrow=()=> <ArrowUpRight size={18} strokeWidth={1.5}/>;
 function App(){
+ useEffect(installSectionNavigation,[]);
  const [mobile,setMobile]=useState(false),[tab,setTab]=useState(0),[verified,setVerified]=useState(false),[faq,setFaq]=useState(null),[contact,setContact]=useState(false);
  useEffect(()=>{const els=document.querySelectorAll('.reveal');const ob=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');ob.unobserve(e.target)}}),{threshold:.08});els.forEach(e=>ob.observe(e));return()=>ob.disconnect()},[]);
  return <><a className="skip" href="#main">Skip to content</a><header className="header"><a href="#" aria-label="Tytis home"><img className="logo" src="/brand/tytis-full-dark.png?v=original-v2" alt="Tytis"/></a><nav className={mobile?'nav open':'nav'} aria-label="Main"><a href="#demo" onClick={()=>setMobile(false)}>Watch the demo</a><a href="#how" onClick={()=>setMobile(false)}>The workflow</a><a href="#device" onClick={()=>setMobile(false)}>The device</a><a href="#privacy" onClick={()=>setMobile(false)}>Privacy</a><a href="#founders" onClick={()=>setMobile(false)}>The founders</a></nav><button className="nav-cta" onClick={()=>setContact(true)}>Request a walkthrough <Arrow/></button><button className="menu" aria-label={mobile?'Close menu':'Open menu'} aria-expanded={mobile} onClick={()=>setMobile(!mobile)}>{mobile?<X/>:<Menu/>}</button></header>
