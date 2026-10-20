@@ -7,7 +7,7 @@ No long intro, chapter narration, stock footage, music stings or fake UI.
 Titles communicate the outcome while the actual controls remain visible.
 The image is 1920x1080 at 30fps, exactly30 seconds, H264/yuv420p with AAC.
 The actual captured camera playback retains the capture's source timing.
-Other shots are real app screenshots with editorial cuts and modest pans.
+Other shots are real app screenshots with editorial cuts and fixed framing. No gradual digital zoom is applied.
 It does not represent an uninterrupted live workflow or inference benchmark.
 
 Provenance and limits

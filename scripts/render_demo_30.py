@@ -6,20 +6,19 @@ Use --captures to select the original Oct16 actual-app capture folder and
 The source captures are kept outside the landing-page Git repository.
 """
 from pathlib import Path
-import argparse, bisect, json, math, subprocess, wave
+import argparse, bisect, json, subprocess
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont, ImageFilter
+from PIL import Image, ImageDraw, ImageFont
 
 ROOT=Path(__file__).resolve().parents[1]
 W,H,FPS=1920,1080,30
 WHITE=(235,243,250);BLUE=(192,223,248);MUTED=(145,165,184);CORAL=(255,107,91)
 FONT='/System/Library/Fonts/HelveticaNeue.ttc'
 def font(n):return ImageFont.truetype(FONT,n)
-def ease(x):return 1-(1-max(0,min(1,x)))**3
 def stamp(t):
  ms=round(t*1000);return f'{ms//3600000:02}:{ms//60000%60:02}:{ms//1000%60:02}.{ms%1000:03}'
-def fit(im,box,scale=1):
- im=im.copy().convert('RGBA');factor=min(box[2]/im.width,box[3]/im.height)*scale
+def fit(im,box):
+ im=im.copy().convert('RGBA');factor=min(box[2]/im.width,box[3]/im.height)
  im=im.resize((round(im.width*factor),round(im.height*factor)),Image.Resampling.LANCZOS)
  return im,(box[0]+(box[2]-im.width)//2,box[1]+(box[3]-im.height)//2)
 def text(draw,xy,words,size,color=WHITE):draw.text(xy,words,font=font(size),fill=color)
@@ -27,31 +26,32 @@ def render(args):
  meta=json.loads((ROOT/'docs/demo/demo-30.json').read_text());scenes=meta['scenes']
  out=args.output;out.mkdir(parents=True,exist_ok=True)
  work=args.work;work.mkdir(parents=True,exist_ok=True)
- from kokoro_onnx import Kokoro
- import soundfile as sf
- k=Kokoro(str(args.models/'kokoro-v1.0.int8.onnx'),str(args.models/'voices-v1.0.bin'))
- sr=24000;track=np.zeros(30*sr,np.float32);cue=[]
- for i,s in enumerate(scenes):
-  phrase=s['text'].replace('Tytis','Titus')
-  # Independently synthesized phrases retain natural pauses, never sped up in the edit.
-  audio,rate=k.create(phrase,voice=meta['voice'],speed=.94,lang='en-us')
-  assert rate==sr
-  active=np.flatnonzero(np.abs(audio)>.003)
-  if len(active):audio=audio[max(0,active[0]-int(.04*sr)):min(len(audio),active[-1]+int(.12*sr))]
-  dur=len(audio)/sr;available=s['end']-s['start']-.25
-  if dur>available:raise ValueError(f"Voice phrase {i} too long: {dur:.2f}>{available:.2f}; shorten copy, don't rush voice")
-  start=s['start']+.12;at=round(start*sr);track[at:at+len(audio)]=audio
-  s['voice_start']=start;s['voice_end']=start+dur
-  sf.write(work/f'voice-{i}.wav',audio,sr)
-  words=sum(len(x.split()) for x in s['captions']);cstart=start
-  for line in s['captions']:
-   cend=cstart+dur*len(line.split())/words;cue.append((cstart,cend,line));cstart=cend
-  print('Voice',i,round(dur,2),'seconds',flush=True)
- peak=np.max(np.abs(track));track*=min(.85/max(peak,1e-6),1.4)
- sf.write(work/'narration.wav',track,sr,subtype='PCM_16')
- (out/'tytis-demo-30.vtt').write_text('WEBVTT\n\n'+'\n\n'.join(f'{stamp(a)} --> {stamp(b)}\n{line}' for a,b,line in cue)+'\n')
- (work/'timing.json').write_text(json.dumps(meta,indent=2)+'\n')
- (out/'tytis-demo-30-transcript.txt').write_text('\n\n'.join(s['text'] for s in scenes)+'\n')
+ if not args.reuse_audio_from:
+  from kokoro_onnx import Kokoro
+  import soundfile as sf
+  k=Kokoro(str(args.models/'kokoro-v1.0.int8.onnx'),str(args.models/'voices-v1.0.bin'))
+  sr=24000;track=np.zeros(30*sr,np.float32);cue=[]
+  for i,s in enumerate(scenes):
+   phrase=s['text'].replace('Tytis','Titus')
+   # Independently synthesized phrases retain natural pauses, never sped up in the edit.
+   audio,rate=k.create(phrase,voice=meta['voice'],speed=.94,lang='en-us')
+   assert rate==sr
+   active=np.flatnonzero(np.abs(audio)>.003)
+   if len(active):audio=audio[max(0,active[0]-int(.04*sr)):min(len(audio),active[-1]+int(.12*sr))]
+   dur=len(audio)/sr;available=s['end']-s['start']-.25
+   if dur>available:raise ValueError(f"Voice phrase {i} too long: {dur:.2f}>{available:.2f}; shorten copy, don't rush voice")
+   start=s['start']+.12;at=round(start*sr);track[at:at+len(audio)]=audio
+   s['voice_start']=start;s['voice_end']=start+dur
+   sf.write(work/f'voice-{i}.wav',audio,sr)
+   words=sum(len(x.split()) for x in s['captions']);cstart=start
+   for line in s['captions']:
+    cend=cstart+dur*len(line.split())/words;cue.append((cstart,cend,line));cstart=cend
+   print('Voice',i,round(dur,2),'seconds',flush=True)
+  peak=np.max(np.abs(track));track*=min(.85/max(peak,1e-6),1.4)
+  sf.write(work/'narration.wav',track,sr,subtype='PCM_16')
+  (out/'tytis-demo-30.vtt').write_text('WEBVTT\n\n'+'\n\n'.join(f'{stamp(a)} --> {stamp(b)}\n{line}' for a,b,line in cue)+'\n')
+  (work/'timing.json').write_text(json.dumps(meta,indent=2)+'\n')
+  (out/'tytis-demo-30-transcript.txt').write_text('\n\n'.join(s['text'] for s in scenes)+'\n')
  # Actual app pixels: only crops/resizes and editorial framing; no fabricated buttons/states.
  captures={p.name:Image.open(p).convert('RGB') for p in args.captures.glob('[0-9]*.png')}
  current={p.name:Image.open(p).convert('RGB') for p in args.current_captures.glob('current-*.png')} if args.current_captures else {}
@@ -66,7 +66,7 @@ def render(args):
  p=subprocess.Popen(['ffmpeg','-hide_banner','-loglevel','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r',str(FPS),'-i','pipe:0','-an','-c:v','libx264','-preset','fast','-crf','19','-pix_fmt','yuv420p','-movflags','+faststart',str(work/'picture-master.mp4')],stdin=subprocess.PIPE)
  poster=None;thumbs=[]
  for fi in range(30*FPS):
-  t=fi/FPS;si=next(i for i,s in enumerate(scenes) if s['start']<=t<s['end']);s=scenes[si];kind=s['kind'];elapsed=t-s['start'];r=elapsed/(s['end']-s['start'])
+  t=fi/FPS;si=next(i for i,s in enumerate(scenes) if s['start']<=t<s['end']);s=scenes[si];kind=s['kind'];elapsed=t-s['start']
   im=background.copy();im.alpha_composite(logo,(76,39));d=ImageDraw.Draw(im)
   text(d,(1470,61),'TYTIS / IN 30 SECONDS',20,MUTED)
   if kind=='hook':
@@ -76,7 +76,7 @@ def render(args):
    text(d,(90,615),'One place to follow up.',28,MUTED)
    idx=max(0,bisect.bisect_right(times,2+elapsed)-1)
    shot=motion[min(idx,len(motion)-1)].crop((290,130,970,620))
-   picture,pos=fit(shot,(815,240,1020,735),1+.015*ease(r));im.alpha_composite(picture,pos)
+   picture,pos=fit(shot,(815,240,1020,735));im.alpha_composite(picture,pos)
    d=ImageDraw.Draw(im);text(d,(90,789),'ACTUAL APP  /  PUBLIC DEMO FOOTAGE',18,MUTED)
   elif kind=='cta':
    text(d,(90,228),'LOCAL PROCESSING. HUMAN JUDGMENT.',22,CORAL)
@@ -109,8 +109,7 @@ def render(args):
    elif current and kind=='case':
     source=current['current-case.png'] if elapsed<1.5 else current['current-case-notes.png']
     shot=source if elapsed<1.5 else source.crop((0,318,source.width,source.height))
-   # Slight eased zoom remains inside the image, preserving its aspect ratio.
-   cw,ch=shot.size;z=1+.018*ease(r);dw,dh=round(cw/z),round(ch/z);shot=shot.crop(((cw-dw)//2,(ch-dh)//2,(cw+dw)//2,(ch+dh)//2))
+   # Hold a fixed crop and scale within each shot; retain only deliberate close-up cuts.
    picture,pos=fit(shot,(90,294,1740,653));im.alpha_composite(picture,pos)
    d=ImageDraw.Draw(im)
    box=(*pos,pos[0]+picture.width,pos[1]+picture.height)
@@ -127,13 +126,16 @@ def render(args):
   if fi%150==0:print('Rendered',fi,'/900',flush=True)
  p.stdin.close()
  if p.wait():raise RuntimeError('Encoding failed')
- subprocess.run(['ffmpeg','-hide_banner','-loglevel','error','-y','-i',str(work/'picture-master.mp4'),'-i',str(work/'narration.wav'),'-map','0:v:0','-map','1:a:0','-c:v','copy','-af','loudnorm=I=-16:TP=-1.5:LRA=7','-c:a','aac','-b:a','160k','-ar','48000','-t','30','-movflags','+faststart',str(out/'tytis-demo-30.mp4')],check=True)
+ audio_source=args.reuse_audio_from or work/'narration.wav'
+ audio_options=['-c:a','copy'] if args.reuse_audio_from else ['-af','loudnorm=I=-16:TP=-1.5:LRA=7','-c:a','aac','-b:a','160k','-ar','48000']
+ subprocess.run(['ffmpeg','-hide_banner','-loglevel','error','-y','-i',str(work/'picture-master.mp4'),'-i',str(audio_source),'-map','0:v:0','-map','1:a:0','-c:v','copy',*audio_options,'-t','30','-movflags','+faststart',str(out/'tytis-demo-30.mp4')],check=True)
  sheet=Image.new('RGB',(1280,1080),(7,13,20))
  for i,im in enumerate(thumbs):sheet.paste(im,((i%2)*640,(i//2)*360))
  sheet.save(work/'storyboard.jpg',quality=94)
  print('Complete: 30 seconds / 1920x1080 /30fps',flush=True)
 if __name__=='__main__':
  a=argparse.ArgumentParser(description=__doc__)
+ a.add_argument('--reuse-audio-from',type=Path,help='Copy existing MP4 audio exactly; retain existing captions and timing files')
  a.add_argument('--current-captures',type=Path);a.add_argument('--captures',type=Path,required=True);a.add_argument('--models',type=Path,required=True)
  a.add_argument('--work',type=Path,default=ROOT/'output/demo-30');a.add_argument('--output',type=Path,default=ROOT/'public/media')
  render(a.parse_args())
