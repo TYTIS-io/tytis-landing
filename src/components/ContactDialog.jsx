@@ -1,5 +1,6 @@
 import React, {useEffect, useRef, useState} from 'react';
 import {ArrowUpRight, Check, X} from 'lucide-react';
+import SocialLinks from './SocialLinks';
 
 export default function ContactDialog({onClose}) {
   const dialogRef = useRef(null);
@@ -41,6 +42,7 @@ export default function ContactDialog({onClose}) {
     {status === 'sent' ? <div className="contact-success" role="status">
       <Check size={28}/><h3>Request received.</h3>
       <p>Thanks for telling us about your store. We’ll follow up by email to arrange a walkthrough.</p>
+      <div className="contact-follow"><p>Until then, follow along.</p><SocialLinks size={18}/></div>
       <button type="button" className="button primary" onClick={onClose}>Back to Tytis <ArrowUpRight size={18}/></button>
     </div> : <>
       <p>Tell us a little about your setup. We’ll follow up to find a time that works.</p>

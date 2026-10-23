@@ -1,5 +1,6 @@
 import {readFileSync} from 'node:fs';
 import {founders} from '../src/content/founders.js';
+import {socials} from '../src/content/social.js';
 
 export const site={
  url:'https://tytis.io/',
@@ -16,6 +17,7 @@ export function structuredData(){return {
  '@graph':[
   {'@type':'Organization','@id':`${site.url}#organization`,name:site.name,url:site.url,
    description:site.description,logo:absolute('/brand/tytis-symbol-light.png'),email:'donovan.butler@tytis.io',
+   sameAs:socials.map(social=>social.url),
    founder:founders.map(person=>({'@type':'Person',name:person.name,jobTitle:person.role,sameAs:[person.linkedin]}))},
   {'@type':'WebSite','@id':`${site.url}#website`,name:site.name,url:site.url,inLanguage:'en-US',publisher:{'@id':`${site.url}#organization`}},
   {'@type':'WebPage','@id':`${site.url}#webpage`,url:site.url,name:site.title,description:site.description,

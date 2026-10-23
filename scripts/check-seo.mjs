@@ -14,6 +14,7 @@ const ids=new Set(graph.map(node=>node['@id']));
 function references(value){if(!value||typeof value!=='object')return;if(value['@id']&&Object.keys(value).length===1)assert(ids.has(value['@id']),`Broken schema reference ${value['@id']}`);Object.values(value).forEach(references);}
 references(data);
 for(const type of ['Organization','WebSite','WebPage','VideoObject'])assert(graph.some(node=>node['@type']===type));
+for(const network of ['instagram.com','facebook.com'])assert(graph[0].sameAs?.some(url=>url.includes(network)),`Organization missing ${network} profile`);
 const video=graph.find(node=>node['@type']==='VideoObject');
 assert.equal(video.duration,'PT30S');
 assert(video.transcript.length>100,'Video needs its actual transcript');

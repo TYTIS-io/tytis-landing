@@ -77,5 +77,9 @@ build, not a live performance test; its disclosure remains visible. Native video
 controls, inline mobile playback and no autoplay. `preload="none"` avoids loading
 the MP4 before the viewer requests it.
 
+## Social links
+
+Instagram and Facebook profile URLs (`tytis.io`) live in `src/content/social.js`. They render as icons in the footer and in the contact dialog's success state, and feed the Organization `sameAs` in the structured data. Icon paths are from Simple Icons (CC0). For tracking traffic from social bios, link to the site with UTM parameters, e.g. `https://tytis.io/?utm_source=instagram&utm_medium=social`; the site has no analytics yet.
+
 Rebuild with `npm run build`; deploy all
 of `dist/`, including its media directory.
