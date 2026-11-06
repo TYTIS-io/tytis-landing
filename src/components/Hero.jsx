@@ -8,9 +8,9 @@ export default function Hero({onContact}) {
    <div className="hero-copy">
     <h1>Your cameras.<br/><span>A clearer case.</span></h1>
     <p className="hero-description">Find relevant footage. Bring clips, visit history, and notes together. Tytis connects the evidence with the compatible cameras you already have.</p>
-    <div className="hero-actions"><button className="button primary" onClick={onContact}>Request a walkthrough <ArrowUpRight size={18}/></button><a className="text-link" href="#demo">Watch the 30-second demo <ArrowRight size={16}/></a></div>
-    <p className="hero-next-step">We’ll review your camera setup and walk you through the app.</p>
-    <div className="hero-social-proof"><strong>Join <span>50+</span> users</strong></div>
+    <div className="hero-actions"><button className="button primary" onClick={onContact}>Join the waitlist <ArrowUpRight size={18}/></button><a className="text-link" href="#demo">Watch the 30-second demo <ArrowRight size={16}/></a></div>
+    <p className="hero-next-step">Tell us about your store. We’ll email you if a pilot is a fit.</p>
+    <div className="hero-social-proof"><strong>Live pilots open</strong><small>Independent stores. No slot count.</small></div>
    </div>
    <figure className="hero-app-preview">
     <div className="hero-preview-bar"><span className="mini-brand">TYTIS / IN ACTION</span><span>ACTUAL APP</span></div>

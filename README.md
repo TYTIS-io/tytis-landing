@@ -22,21 +22,26 @@ Production build: `npm run build`. Preview the output: `npm run preview`.
 - Reduced motion respected; subtle React Bits SpotlightCard lighting in the workflow preview.
 - The device bears only the TYTIS wordmark, without the symbol.
 
-The hero leads with footage search and organized evidence, a frame from the actual-app film, and the user-confirmed 50+ product-user count. The preview frame is extracted at 00:35 from the existing film; it retains the public-data replay context. Contact CTAs consistently request a walkthrough and explain that camera compatibility is reviewed.
+The hero leads with footage search and organized evidence, and a frame from the actual-app film. A bar above the nav and the hero button say Tytis is looking for a small number of live pilots and open a waitlist. The preview frame is extracted at 00:35 from the existing film; it retains the public-data replay context. The nav, demo, device, and closing buttons still request a walkthrough and explain that camera compatibility is reviewed.
 
 `src/components/Research.jsx` presents qualitative survey findings without visible statistics, separately from product adoption. Underlying source counts: 38/56 student respondents selected insufficient monitoring as a campus-safety gap (68%, rounded), and 44/56 chose real-time detection and alerts as what would make them feel more secure (79%, rounded). The expandable source note includes audience categories, question wording, and limitations without displaying counts. These findings describe perceptions, not retailer-wide demand or measured product performance. Dates and recruitment details were not supplied; update the methodology note when confirmed. Do not add respondent contact details or sensitive personal accounts to the website.
 
 ## Contact / Netlify Forms
 
-All four contact buttons open an on-site walkthrough request dialog. Required fields: name, email, store; optional message. Submission stays on the page with pending, success and failure states. A request is not a booked appointment. No Gmail redirects. A mailto fallback appears only after a submission failure.
+The bar and the hero button open an on-site pilot waitlist. The nav, demo, device, and closing buttons open a walkthrough request. Both dialogs use the same required fields: name, email, store; optional message. Submission stays on the page with pending, success and failure states. A waitlist signup is not a booked install, and a walkthrough request is not a booked appointment. No Gmail redirects. A mailto fallback appears only after a submission failure.
 
-The static form in index.html registers the React form with Netlify at deploy time; fields match the AJAX POST body. A honeypot filters basic spam. Requests are stored in Netlify Forms, not in the Tytis store app.
+The static forms in index.html register both React forms with Netlify at deploy time; fields match the AJAX POST body. `pilot` and `walkthrough` stay separate. A honeypot filters basic spam. Requests are stored in Netlify Forms, not in the Tytis store app.
 
-Before accepting requests:
-1. In the site's Netlify Forms settings, enable form detection.
-2. Redeploy the updated dist folder and confirm the `walkthrough` form is detected.
-3. Forms > Submission notifications > Add notification > Email notification: select `walkthrough` and set the recipient to `donovan.butler@tytis.io`.
-4. Submit a real test request on the hosted site and verify the dashboard receipt and email notification. This has not been performed automatically, and email delivery is not yet confirmed.
+`scripts/pilot-waitlist.gs` is the bound script for a private Google Sheet. Columns are time, name, email, store, note, and status. Each new pilot row starts as `new`. The script reads Netlify's submission JSON (`data` for the fields, `created_at` for the time) and appends a row only when that submission is the `pilot` form. A repeated submission id is ignored. The script does not send email. Walkthrough requests are not written to this sheet. Leave the spreadsheet private to the founders. Do not share it as anyone with the link. The Apps Script web app is the only public URL, and a POST is rejected unless its `secret` query parameter matches the script property.
+
+The sheet is not receiving signups yet. Finish these clicks first:
+1. Create a private Google Sheet named Tytis pilot waitlist. Do not change its sharing. Extensions > Apps Script, replace the default file with `scripts/pilot-waitlist.gs`, and save.
+2. Project Settings > Script properties > Add script property. Name: `PILOT_WEBHOOK_SECRET`. Value: a long random string you choose. Do not put that value in the script or in git.
+3. Deploy > New deployment > Web app. Execute as: Me. Who has access: Anyone. Authorize when Google asks. Copy the web app URL that ends in `/exec`.
+4. In the site's Netlify Forms settings, enable form detection. Redeploy the updated dist folder and confirm the `walkthrough` and `pilot` forms are detected.
+5. Forms > Submission notifications > Add notification > Email notification. Select each form and set the recipient to `donovan.butler@tytis.io`. This email is separate from the script.
+6. Forms > Submission notifications > Add notification > Outgoing webhook. Select the `pilot` form only. URL: the `/exec` address plus `?secret=` and the same string as `PILOT_WEBHOOK_SECRET`. Do not add this webhook to `walkthrough`.
+7. Submit one real test on the hosted site. Confirm the Netlify Forms receipt, the email, and one new sheet row. That test has not been run. If Netlify reports a webhook delivery error, check the sheet before submitting the same request again.
 
 Local Vite has no Netlify form backend; submission there shows a failure rather than claiming to have sent a request. The frontend rejects a 200 response containing the app shell as an unconfirmed submission. Native browser field validation applies, pending submissions disable resubmission, and failed requests retain field values.
 

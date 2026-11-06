@@ -17,6 +17,10 @@
 <input type="hidden" name="form-name" value="walkthrough"/>
 <input name="bot-field"/><input name="name"/><input name="email" type="email"/><input name="store"/><textarea name="message"></textarea>
 </form>
+<form name="pilot" method="POST" data-netlify="true" netlify-honeypot="bot-field" hidden>
+<input type="hidden" name="form-name" value="pilot"/>
+<input name="bot-field"/><input name="name"/><input name="email" type="email"/><input name="store"/><textarea name="message"></textarea>
+</form>
 <div id="root"></div>
 <noscript><p class="noscript-contact wrap">For a walkthrough, email <a href="mailto:donovan.butler@tytis.io">donovan.butler@tytis.io</a>.</p></noscript>
 <script type="module" src="/src/main.jsx"></script>

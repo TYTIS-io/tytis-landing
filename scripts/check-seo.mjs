@@ -5,7 +5,7 @@ const html=await readFile('dist/index.html','utf8');
 assert(!html.includes('<!--seo-head-->'),'Unexpanded metadata placeholder');
 assert(!html.includes('<div id="root"></div>'),'Page content must be pre-rendered');
 assert.equal((html.match(/<h1\b/g)||[]).length,1,'One primary page heading');
-for(const text of ['Donovan Butler','Mikyla Staton','id="demo"','id="how"','id="privacy"','name="walkthrough"','netlify-honeypot="bot-field"']) assert(html.includes(text),`Missing public content: ${text}`);
+for(const text of ['Donovan Butler','Mikyla Staton','id="demo"','id="how"','id="privacy"','name="walkthrough"','name="pilot"','netlify-honeypot="bot-field"','Live pilots open','Join the waitlist']) assert(html.includes(text),`Missing public content: ${text}`);
 assert(html.includes(`<link rel="canonical" href="${site.url}"`));
 for(const tag of ['description','robots','twitter:card','twitter:title','twitter:image','og:title','og:url','og:image','og:image:alt']) assert(new RegExp(`<meta (?:name|property)="${tag}" content="[^"]+"`).test(html),`Missing metadata: ${tag}`);
 const data=JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
