@@ -17,6 +17,7 @@
    TYPE   Manrope 700 headlines, DM Sans body; LAYOUT 1240 max, full-bleed navy bands */
 :root{--navy:#0e2236;--ink:#0e2236;--body:#233648;--slate:#56687a;--mist:#9fb0c2;--paper:#f5f7fa;--white:#fff;--coral:#ff6b5b;--ice:#cfe8ff;--line:rgba(14,34,54,.12);color-scheme:light}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 html{scroll-behavior:smooth;scroll-padding-top:84px}
 body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 "DM Sans",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
 h1,h2,h3{font-family:Manrope,system-ui,sans-serif;font-weight:700;margin:0;letter-spacing:-.03em;text-wrap:balance}
@@ -50,19 +51,21 @@ header.scrolled{border-bottom-color:var(--line);background:rgba(245,247,250,.92)
 .nav{display:flex;gap:28px;font-size:15px;margin-inline:auto}
 .nav a{text-decoration:none;color:var(--body);position:relative;padding:6px 0}
 .nav a::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--navy);transform:scaleX(0);transform-origin:left;transition:transform .3s}
-.nav a:hover::after{transform:scaleX(1)}
+.nav a:hover::after,.nav a.on::after{transform:scaleX(1)}.nav a.on{color:var(--navy);font-weight:600}
 /* shimmer border button */
 .shine{position:relative;isolation:isolate;overflow:hidden}
 .shine::before{content:"";position:absolute;inset:-150%;z-index:-2;background:conic-gradient(from 0deg,transparent 0 300deg,rgba(255,107,91,.95) 330deg,transparent 360deg);animation:spin 3.2s linear infinite}
 .shine::after{content:"";position:absolute;inset:2px;z-index:-1;border-radius:10px;background:var(--navy)}
 @keyframes spin{to{transform:rotate(1turn)}}
-@media(max-width:860px){.nav{display:none}.head{justify-content:space-between}}
+.hright{display:flex;align-items:center;gap:14px;flex:none}.socs{display:flex;gap:4px}
+.soc{width:40px;height:40px;display:grid;place-items:center;border-radius:10px;color:var(--body);transition:background .2s,color .2s}.soc:hover{background:rgba(14,34,54,.07);color:var(--navy)}
+.hbtn{max-width:240px;overflow:hidden;white-space:nowrap;transition:opacity .25s,max-width .35s,padding .35s,margin .35s}.hbtn.away{opacity:0;max-width:0;padding-inline:0;margin-left:-14px;pointer-events:none}
+@media(max-width:1080px){.head{flex-wrap:wrap;height:auto;padding-top:12px;gap:0;justify-content:space-between}.nav{order:3;flex-basis:100%;margin:6px 0 0;gap:22px;overflow-x:auto;scrollbar-width:none;-webkit-mask:linear-gradient(90deg,#000 88%,transparent);mask:linear-gradient(90deg,#000 88%,transparent)}.nav::-webkit-scrollbar{display:none}.nav a{flex:none;padding:10px 0 12px}.hright{gap:6px}.hright .btn{min-height:42px;padding:0 16px;font-size:15px}.soc{width:38px;height:38px}}
 </style>
-<div class="bar" role="region" aria-label="Pilots"><span style="display:inline-flex;align-items:center;gap:10px"><span class="dot"></span>Now looking for a small number of live pilots.</span><a href="#join">Join the waitlist</a></div>
 <header id="top"><div class="wrap head">
 <a class="logo" href="#top" aria-label="TYTIS home"><svg viewBox="0 0 321.5 100.0" height="30" role="img" aria-label="TYTIS"><g transform="translate(0 0) scale(1.0)"><path d="M10 26H90M10 50H90M10 74H90" fill="none" stroke="#0e2236" stroke-linecap="round" stroke-width="3"/><path d="M24 26C40 26 34 50 50 50S60 74 76 74" fill="none" stroke="#0e2236" stroke-linecap="round" stroke-width="6"/><circle cx="24" cy="26" r="7" fill="#0e2236"/><circle cx="50" cy="50" r="7" fill="#0e2236"/><circle cx="76" cy="74" r="8.5" fill="#ff6b5b"/></g><path fill="#0e2236" d="M140.95995483398437 71.6V34.32010375976562H126.6V28.4H161.6000244140625V34.32010375976562H147.2400695800781V71.6Z M186.4300085449219 71.6V53.76001586914062L171.81 28.4H179.13013549804688L189.61006713867187 46.55988403320312L200.07 28.4H207.39013549804687L192.79012573242187 53.76001586914062V71.6Z M231.34995483398436 71.6V34.32010375976562H216.98999999999998V28.4H251.99002441406247V34.32010375976562H237.6300695800781V71.6Z M264.59999999999997 71.6V28.4H270.8801147460937V71.6Z M302.7300402832031 72.5Q298.0700317382812 72.5 294.33502441406245 70.89499450683593Q290.6000170898437 69.28998901367187 288.1850134277343 66.30997772216796Q285.77000976562493 63.32996643066406 285.0700122070312 59.21994995117187L291.5901342773437 58.219934082031244Q292.58012878417964 62.179919433593746 295.7301086425781 64.37990783691406Q298.8800885009765 66.57989624023438 303.0900512695312 66.57989624023438Q305.690015258789 66.57989624023438 307.8899963378906 65.75990783691407Q310.08997741699216 64.93991943359374 311.4199703979492 63.394938659667964Q312.7499633789062 61.849957885742185 312.7499633789062 59.679980468749996Q312.7499633789062 58.51001159667968 312.3499758911132 57.61002899169921Q311.9499884033203 56.710046386718744 311.2350045776367 56.045054016113276Q310.5200207519531 55.38006164550781 309.52003143310543 54.880062866210935Q308.52004211425776 54.38006408691406 307.3300378417968 54.02006225585937L296.25002929687497 50.740061035156245Q294.6300512695312 50.27006774902343 292.9550518798827 49.50007446289062Q291.2800524902343 48.73008117675781 289.8800427246093 47.49008178710937Q288.48003295898434 46.25008239746093 287.61502258300777 44.40007171630859Q286.7500122070312 42.55006103515625 286.7500122070312 39.92003295898437Q286.7500122070312 35.920011596679686 288.8050204467773 33.145005187988275Q290.8600286865234 30.36999877929687 294.3600384521484 28.944999694824215Q297.8600482177734 27.52000061035156 302.2100537109375 27.540001220703118Q306.60005859374996 27.580002441406243 310.06006164550774 29.080000610351558Q313.5200646972656 30.579998779296872 315.81506927490227 33.39499816894531Q318.110073852539 36.20999755859375 318.99008422851557 40.180002441406245L312.26995605468744 41.34002319335937Q311.8099548339843 38.890044555664055 310.3499652099609 37.135063781738275Q308.88997558593746 35.380083007812495 306.7499972534179 34.44009460449218Q304.61001892089837 33.50010620117187 302.1300512695312 33.46010498046875Q299.72008117675773 33.420103759765624 297.7350988769531 34.20009185791015Q295.7501165771484 34.98007995605468 294.5601242065429 36.38006225585937Q293.37013183593746 37.780044555664055 293.37013183593746 39.620025634765625Q293.37013183593746 41.420001831054684 294.4151211547851 42.52498840332031Q295.46011047363277 43.62997497558594 297.0100964355468 44.27496856689453Q298.56008239746086 44.91996215820312 300.09007324218743 45.33995849609374L308.0700439453124 47.599945068359375Q309.5700549316406 48.009947509765624 311.4800628662109 48.71494934082031Q313.3900708007812 49.419951171875 315.17507629394527 50.689953308105466Q316.96008178710935 51.95995544433593 318.1250848388671 54.034958801269525Q319.29008789062493 56.10996215820312 319.29008789062493 59.27996826171874Q319.29008789062493 62.529982299804686 317.97007965087886 65.00998931884766Q316.6500714111328 67.48999633789062 314.35006164550776 69.14999847412108Q312.05005187988274 70.81000061035155 309.06004486083975 71.65500030517578Q306.0700378417968 72.5 302.7300402832031 72.5Z"/></svg></a>
-<nav class="nav" aria-label="Main"><a href="#demo">Demo</a><a href="#how">How it works</a><a href="#runs">How it runs</a><a href="#privacy">Privacy</a><a href="#founders">Founders</a></nav>
-<a class="btn btn-primary shine" href="#join">Join the waitlist</a>
+<nav class="nav" aria-label="Main"><a href="#demo">Demo</a><a href="#how">How it works</a><a href="#runs">How it runs</a><a href="#why">Speed &amp; privacy</a><a href="#founders">Founders</a></nav>
+<div class="hright"><div class="socs"><a class="soc" href="https://www.instagram.com/tytis.io/" target="_blank" rel="noopener" aria-label="TYTIS on Instagram" title="Instagram"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077"/></svg></a><a class="soc" href="https://www.facebook.com/tytis.io" target="_blank" rel="noopener" aria-label="TYTIS on Facebook" title="Facebook"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z"/></svg></a></div><a class="btn btn-primary hbtn" href="#join" id="hbtn">Join the waitlist</a></div>
 </div></header>
 
 <main id="main">
@@ -70,10 +73,10 @@ header.scrolled{border-bottom-color:var(--line);background:rgba(245,247,250,.92)
 .hero{position:relative;overflow:hidden;padding:clamp(48px,7vw,96px) 0 clamp(40px,5vw,72px)}
 #grid{position:absolute;inset:0;width:100%;height:100%;z-index:0}
 .hero::after{content:"";position:absolute;inset:auto 0 0 0;height:160px;background:linear-gradient(transparent,var(--paper));pointer-events:none}
-.hero .wrap{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:clamp(32px,5vw,72px);align-items:center}
-@media(max-width:980px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
+.hero .hgrid{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:clamp(32px,5vw,72px);align-items:center}
+@media(max-width:980px){.hero .hgrid{grid-template-columns:minmax(0,1fr)}}
 .pill{display:inline-flex;align-items:center;gap:10px;padding:8px 14px;border-radius:999px;background:#fff;box-shadow:0 0 0 1px var(--line);font-size:14px;color:var(--body)}
-h1{font-size:clamp(2.7rem,6.4vw,4.9rem);line-height:1.02;letter-spacing:-.04em;margin:22px 0 20px}
+h1{font-size:clamp(2.7rem,6.4vw,4.9rem);line-height:1.02;letter-spacing:-.04em;margin:0 0 20px}
 h1 .w{display:inline-block;opacity:0;filter:blur(10px);transform:translateY(12px);animation:blurIn .8s cubic-bezier(.2,.7,.2,1) forwards}
 h1 .l2{color:var(--slate)}
 @media(min-width:981px){h1 .l1,h1 .l2{white-space:nowrap}h1{font-size:clamp(2.7rem,5vw,4.6rem)}}
@@ -95,7 +98,9 @@ input:focus{outline:none;border-color:var(--navy);box-shadow:0 0 0 4px rgba(14,3
 .step{display:none;flex-direction:column;gap:18px}.step.on{display:flex;animation:fadeUp .45s cubic-bezier(.2,.7,.2,1)}
 @keyframes fadeUp{from{opacity:0;transform:translateY(8px)}}
 .linkbtn{background:none;border:0;font:inherit;font-size:14px;color:var(--slate);cursor:pointer;text-decoration:underline;text-underline-offset:3px;padding:8px 0}
-.check{width:44px;height:44px;border-radius:50%;background:var(--navy);display:grid;place-items:center}
+.onlist{font-weight:600;font-size:17px;margin:0}
+#done:not([hidden]){display:flex;flex-direction:column;gap:16px}
+.check{flex:none;width:44px;height:44px;border-radius:50%;background:var(--navy);display:grid;place-items:center}
 /* product shot */
 .shot{position:relative;perspective:1400px}
 .frame{background:#fff;border-radius:20px;padding:12px;box-shadow:0 0 0 1px rgba(14,34,54,.08),0 40px 90px rgba(14,34,54,.18);transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .35s cubic-bezier(.2,.7,.2,1);transform-style:preserve-3d}
@@ -114,49 +119,31 @@ input:focus{outline:none;border-color:var(--navy);box-shadow:0 0 0 4px rgba(14,3
 </style>
 <section class="hero" aria-labelledby="h1">
 <canvas id="grid" aria-hidden="true"></canvas>
-<div class="wrap">
+<div class="wrap hgrid">
 <div>
-<span class="pill"><span class="dot"></span>Built for independent retail</span>
 <h1 id="h1"><span class="l1"></span><br><span class="l2"></span></h1>
 <p class="lede">Find the footage that matters and keep clips and visit history together in one case. TYTIS is software that runs on the computer you already have, with the cameras you already have.</p>
 
 <div class="funnel" id="join">
+<p class="onlist" id="on0" hidden>✓ You’re on the list.</p>
 <form class="row" id="f0" novalidate>
 <label for="email0" class="field" style="flex-basis:100%">Get on the pilot list</label>
 <input id="email0" type="email" name="email" autocomplete="email" placeholder="you@yourstore.com" required>
-<button class="btn btn-primary shine" type="submit" style="min-height:52px">Join the waitlist <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
-<p class="small" id="f0msg" style="flex-basis:100%">Takes about 30 seconds. Joining the list doesn’t book an install.</p>
+<button class="btn btn-primary" type="submit" style="min-height:52px">Join the waitlist <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+<p class="small" id="f0msg" style="flex-basis:100%">Just your email. Joining doesn’t book an install.</p>
 </form>
 
-<div class="card" id="steps" hidden>
-<div style="display:flex;justify-content:space-between;gap:12px;font-size:14px;color:var(--slate);margin-bottom:10px"><span id="stepName">Step 1 of 3 · Your store</span><span id="stepEmail" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span></div>
-<div class="prog" aria-hidden="true"><i id="progBar" style="width:33%"></i></div>
-<div style="margin-top:20px">
-<div class="step on" data-step="1">
-<label class="field">Store name<input type="text" id="store" autocomplete="organization"></label>
-<div class="field"><span id="lt">What kind of store?</span><div class="chips" role="group" aria-labelledby="lt" data-key="type"></div></div>
-</div>
-<div class="step" data-step="2">
-<label class="field">Camera or recorder brand, if you know it<input type="text" id="brand" placeholder="It’s usually printed on the recorder"></label>
+<div class="card" id="done" hidden>
+<div style="display:flex;gap:14px;align-items:center"><div class="check"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+<div><h3 style="font-size:22px">You’re on the list.</h3><p class="small" id="doneEmail" style="font-size:14px"></p></div></div>
+<div id="extra" style="display:flex;flex-direction:column;gap:16px;border-top:1px solid var(--line);padding-top:18px">
+<p style="font-weight:600">Optional: three quick answers help us prepare.</p>
 <div class="field"><span id="lc">How many cameras?</span><div class="chips" role="group" aria-labelledby="lc" data-key="cams"></div></div>
+<div class="field"><span id="lb">Recorder or camera brand</span><div class="chips" role="group" aria-labelledby="lb" data-key="brand"></div></div>
+<label class="field">City<input type="text" id="city" autocomplete="address-level2" placeholder="e.g. Fresno"></label>
+<div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center"><button class="btn btn-primary" type="button" id="sendExtra">Send answers</button><span class="small" id="extraMsg">Or skip this. We’ll ask on a quick call.</span></div>
 </div>
-<div class="step" data-step="3">
-<div class="field"><span id="ln">What would help most right now?</span><div class="chips" role="group" aria-labelledby="ln" data-key="need"></div></div>
-<label class="field">City<input type="text" id="city" autocomplete="address-level2"></label>
-</div>
-</div>
-<div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:22px">
-<button class="btn btn-ghost" type="button" id="back">Back</button>
-<button class="linkbtn" type="button" id="skip">Skip, my email is enough</button>
-<button class="btn btn-primary" type="button" id="next" style="margin-left:auto">Continue</button>
-</div>
-</div>
-
-<div class="card" id="done" role="status" hidden style="display:none;flex-direction:column;gap:14px">
-<div class="check"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
-<h3 style="font-size:26px">You’re on the pilot list.</h3>
-<p style="color:var(--body)">Thanks for telling us about your store. We’ll look at your camera setup and email you if a pilot is a fit. This isn’t a booked install.</p>
-<p class="small">Want to talk sooner? Email <a href="mailto:donovan.butler@tytis.io">donovan.butler@tytis.io</a></p>
+<p id="extraDone" hidden style="color:var(--body)">Thanks, that helps. We’ll be in touch by email. This isn’t a booked install.</p>
 </div>
 </div>
 </div>
@@ -191,9 +178,9 @@ input:focus{outline:none;border-color:var(--navy);box-shadow:0 0 0 4px rgba(14,3
 
 <style>
 #how{background:#fff;position:relative}
-.story-stage{position:sticky;top:96px;padding-block:64px 48px;display:flex;flex-direction:column;gap:26px}
-.story-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 40px}
-.story-head p{color:var(--body);max-width:24rem;font-size:1.0625rem}
+.story-stage{position:sticky;top:var(--hh,72px);padding-block:28px 40px;display:flex;flex-direction:column;gap:26px}
+.story-head{display:flex;flex-direction:column;gap:12px;max-width:40rem}
+.story-head p{color:var(--body);font-size:1.0625rem;margin-top:2px}
 #how svg text{font-family:"DM Sans",sans-serif}
 .halo{animation:halo 1.6s ease-out infinite;transform-box:fill-box;transform-origin:center}
 @keyframes halo{from{opacity:.5;transform:scale(1)}to{opacity:0;transform:scale(2.4)}}
@@ -208,7 +195,7 @@ input:focus{outline:none;border-color:var(--navy);box-shadow:0 0 0 4px rgba(14,3
 </style>
 <section id="how" aria-labelledby="howh"><div id="storyRoot" style="height:1700px">
 <div class="wrap story-stage" id="storyStage">
-<div class="story-head"><div style="display:flex;flex-direction:column;gap:14px;max-width:40rem"><span class="label">How it works</span><h2 id="howh">Less searching.<br><span class="dim">More understanding.</span></h2></div><p>Hours of footage shouldn’t stand between you and the moment you need.</p></div>
+<div class="story-head"><span class="label">How it works</span><h2 id="howh">Less searching.<br><span class="dim">More understanding.</span></h2><p>Hours of footage shouldn’t stand between you and the moment you need.</p></div>
 
 <svg id="svgW" viewBox="0 0 1200 340" width="100%" role="img" aria-label="One person seen at the entrance, aisle 3 and the register, connected into one visit and added to a case" style="display:block;overflow:visible">
 <g font-size="15" letter-spacing="2.2" font-weight="600" fill="#0e2236"><text class="t L1" x="0" y="75">ENTRANCE</text><text class="t L2" x="0" y="175">AISLE 3</text><text class="t L3" x="0" y="275">REGISTER</text></g>
@@ -225,7 +212,7 @@ input:focus{outline:none;border-color:var(--navy);box-shadow:0 0 0 4px rgba(14,3
 <g class="TAG" style="opacity:0;transform:translateX(-14px);transition:opacity .3s,transform .45s cubic-bezier(.3,1.6,.5,1)"><rect x="792" y="252" width="160" height="36" rx="6" fill="#ff6b5b"/><text x="872" y="275" text-anchor="middle" font-size="14" font-weight="600" letter-spacing="1.6" fill="#0e2236">ADDED TO CASE</text></g>
 </svg>
 
-<svg id="svgN" viewBox="0 0 400 300" width="100%" role="img" aria-label="One person seen at the entrance, aisle 3 and the register, connected into one visit and added to a case" style="display:none;overflow:visible">
+<svg id="svgN" viewBox="0 0 400 300" width="100%" role="img" aria-label="One person seen at the entrance, aisle 3 and the register, connected into one visit and added to a case" style="display:none;overflow:visible;max-width:520px">
 <g font-size="11" letter-spacing="1.4" font-weight="600" fill="#0e2236"><text class="t L1" x="0" y="56">ENTRANCE</text><text class="t L2" x="0" y="136">AISLE 3</text><text class="t L3" x="0" y="216">REGISTER</text></g>
 <path d="M0 70H400M0 150H400M0 230H400" stroke="#0e2236" stroke-width="1.5" opacity=".14"/>
 <g fill="#0e2236"><rect class="t C1" x="30" y="63" width="100" height="14" rx="7" opacity=".18"/><rect class="t C2" x="155" y="143" width="100" height="14" rx="7"/><rect class="t C3" x="285" y="223" width="100" height="14" rx="7"/></g>
@@ -281,28 +268,53 @@ input:focus{outline:none;border-color:var(--navy);box-shadow:0 0 0 4px rgba(14,3
 <p>TYTIS runs on the computer you already have at your store, on the same network as your cameras. Video is processed there and stays in your store by default.</p>
 <p>Don’t have a computer that fits? We’ll provide one, set up for your store.</p>
 <div class="checks"><span><i class="tick"><svg aria-hidden="true" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i>Runs on the computer you already have</span><span><i class="tick"><svg aria-hidden="true" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i>No computer? We provide it</span><span><i class="tick"><svg aria-hidden="true" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i>Video stays in your store by default</span></div>
-<a class="btn btn-light" href="#join" style="align-self:flex-start">Join the waitlist</a>
 <p class="small" style="color:var(--mist);font-size:14px">All you need: cameras or a recorder that can share a video stream (RTSP) on your network, and their login.</p>
 </div>
 </div></section>
 
 <style>
-#privacy .wrap{padding-block:clamp(72px,9vw,120px);display:flex;flex-direction:column;gap:40px}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
-.spot{position:relative;overflow:hidden;background:#fff;border-radius:18px;box-shadow:0 0 0 1px rgba(14,34,54,.08);padding:30px;display:flex;flex-direction:column;gap:12px;transition:transform .3s,box-shadow .3s}
+#why .wrap{padding-block:clamp(72px,9vw,120px);display:flex;flex-direction:column;gap:40px}
+.bento{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+@media(min-width:640px){.bento{grid-template-columns:repeat(2,minmax(0,1fr))}.bento .big{grid-column:span 2}}
+@media(min-width:1120px){.bento{grid-template-columns:repeat(4,minmax(0,1fr))}.bento .big{grid-row:span 2;gap:24px}.bento .big .live{margin-top:auto}}
+.spot{position:relative;overflow:hidden;background:#fff;border-radius:18px;box-shadow:0 0 0 1px rgba(14,34,54,.08);padding:28px;display:flex;flex-direction:column;gap:12px;transition:transform .3s,box-shadow .3s}
 .spot::before{content:"";position:absolute;inset:0;background:radial-gradient(420px circle at var(--mx,50%) var(--my,-40%),rgba(255,107,91,.10),transparent 45%);opacity:0;transition:opacity .3s;pointer-events:none}
 .spot:hover{transform:translateY(-3px);box-shadow:0 0 0 1px rgba(14,34,54,.1),0 20px 50px rgba(14,34,54,.08)}.spot:hover::before{opacity:1}
 .spot h3{font-size:21px}.spot p{font-size:15px;color:var(--body)}
-.note{align-self:flex-start;display:inline-flex;gap:10px;align-items:center;padding:12px 16px;border-radius:12px;background:#fff;box-shadow:inset 0 0 0 1px var(--line);font-size:15px}
+@media(min-width:1120px){.spot:not(.big){padding:26px 24px}.spot:not(.big) h3{font-size:clamp(17px,1.5vw,19px);white-space:nowrap}}
+.big{background:var(--navy);color:#fff}.big p{color:#d5e0ea}.big::before{background:radial-gradient(480px circle at var(--mx,50%) var(--my,-40%),rgba(255,107,91,.18),transparent 45%)}
+.big:hover{box-shadow:0 24px 60px rgba(14,34,54,.3)}
+.bt{display:flex;flex-direction:column;gap:12px}
+.live{display:flex;flex-direction:column;gap:10px;position:relative}
+.cam{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;background:rgba(207,232,255,.06);box-shadow:inset 0 0 0 1px rgba(207,232,255,.12);font-size:14px}
+.cam b{font-weight:600;width:76px;flex:none}
+.cam .on{width:7px;height:7px;border-radius:50%;background:#7ee0a3;flex:none;animation:blink 2s infinite}
+@keyframes blink{50%{opacity:.35}}
+.scan{flex:1;height:6px;border-radius:6px;background:rgba(207,232,255,.1);position:relative;overflow:hidden}
+.scan::after{content:"";position:absolute;inset:0;width:30%;border-radius:6px;background:linear-gradient(90deg,transparent,rgba(207,232,255,.55),transparent);animation:sweep 2.4s linear infinite}
+.cam:nth-child(2) .scan::after{animation-delay:-.8s}.cam:nth-child(3) .scan::after{animation-delay:-1.6s}
+@keyframes sweep{from{transform:translateX(-100%)}to{transform:translateX(340%)}}
+.cam.hit{animation:hit 7s infinite}
+@keyframes hit{0%,38%{box-shadow:inset 0 0 0 1px rgba(207,232,255,.12)}42%,80%{box-shadow:inset 0 0 0 1.5px var(--coral)}86%,100%{box-shadow:inset 0 0 0 1px rgba(207,232,255,.12)}}
+.ping{align-self:flex-end;display:flex;gap:12px;align-items:center;background:#fff;color:var(--navy);border-radius:12px;padding:10px 14px;font-size:14px;box-shadow:0 14px 30px rgba(0,0,0,.3);animation:toast 7s infinite;opacity:0}
+.ping strong{display:block;font-weight:600}.ping span{color:var(--slate);font-size:13px}
+@keyframes toast{0%,40%{opacity:0;transform:translateY(8px)}46%,80%{opacity:1;transform:none}88%,100%{opacity:0;transform:translateY(-4px)}}
 </style>
-<section id="privacy" aria-labelledby="privh"><div class="wrap">
-<div style="display:flex;flex-direction:column;gap:14px;max-width:44rem" class="reveal"><span class="label">Privacy</span><h2 id="privh">Local processing.<br><span class="dim">Human judgment.</span></h2><p style="font-size:1.125rem;color:var(--body)">Useful information for your team, with clear boundaries around how it’s used.</p></div>
-<div class="cards">
-<article class="spot reveal"><svg aria-hidden="true" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#0e2236" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><h3>At home in your store.</h3><p>Video stays in your store by default. It’s processed on the computer in your store, not in our cloud.</p></article>
-<article class="spot reveal"><svg aria-hidden="true" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#0e2236" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg><h3>People make the decision.</h3><p>Every alert is a candidate for your team to check. A match alone is not proof of wrongdoing, and TYTIS never contacts police on its own.</p></article>
-<article class="spot reveal"><svg aria-hidden="true" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#0e2236" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><h3>Footage doesn’t linger.</h3><p>Footage not tied to an alert or case is deleted after 72 hours. Alert clips are kept for 14 days.</p></article>
+<section id="why" aria-labelledby="whyh"><div class="wrap">
+<div style="display:flex;flex-direction:column;gap:14px;max-width:44rem" class="reveal"><span class="label">Speed and privacy</span><h2 id="whyh">Fast where it counts.<br><span class="dim">Careful with the rest.</span></h2><p style="font-size:1.125rem;color:var(--body)">TYTIS checks every camera live on the computer in your store, with clear limits on what it keeps and who decides.</p></div>
+<div class="bento">
+<article class="spot big reveal"><div class="bt"><svg aria-hidden="true" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#cfe8ff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg><h3 style="font-size:clamp(24px,2.4vw,28px)">Alerts in seconds.</h3><p>Every camera is checked live, in your store. When something is worth a look, your team sees it on a phone or computer at the counter while the person is still there.</p></div>
+<div class="live" aria-hidden="true">
+<div class="cam hit"><span class="on"></span><b>Entrance</b><span class="scan"></span></div>
+<div class="cam"><span class="on"></span><b>Aisle 3</b><span class="scan"></span></div>
+<div class="cam"><span class="on"></span><b>Register</b><span class="scan"></span></div>
+<div class="ping"><span class="dot" style="width:10px;height:10px"></span><div><strong>Check this</strong><span>Entrance · just now</span></div></div>
+</div></article>
+<article class="spot reveal"><svg aria-hidden="true" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#0e2236" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><h3>Stays in your store.</h3><p>Video and face data are processed on the computer in your store, so alerts don’t wait on the internet.</p></article>
+<article class="spot reveal"><svg aria-hidden="true" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#0e2236" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="6" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="18" r="2"/><path d="M7 6c3 0 3 6 5 6s2 6 5 6"/></svg><h3>One visit, every camera.</h3><p>Entrance, aisle and register become one visit for the same person, not three clips to stitch together.</p></article>
+<article class="spot reveal"><svg aria-hidden="true" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#0e2236" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg><h3>People decide.</h3><p>Every alert is for your team to check. A match alone isn’t proof, and TYTIS never calls police.</p></article>
+<article class="spot reveal"><svg aria-hidden="true" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#0e2236" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><h3>Footage expires.</h3><p>Footage not tied to an alert or case is deleted after 72 hours. Alert clips go after 14 days.</p></article>
 </div>
-<div class="note reveal"><span class="dot"></span>Face data stays on your store’s computer. It is never shared with other stores.</div>
 </div></section>
 
 <style>
@@ -347,13 +359,16 @@ input:focus{outline:none;border-color:var(--navy);box-shadow:0 0 0 4px rgba(14,3
 .closing{margin:40px max(16px,3vw) 0;border-radius:28px;overflow:hidden;position:relative}
 .closing .in{position:relative;z-index:1;max-width:1240px;margin:0 auto;padding:clamp(56px,8vw,96px) max(24px,4vw);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:40px;align-items:end}
 #lanes{position:absolute;inset:0;width:100%;height:100%;opacity:.9}
-.closing form{display:flex;gap:10px;flex-wrap:wrap}.closing input{flex:1 1 220px;border-color:transparent}
+@media(max-width:759px){.closing .in{padding-top:176px}}
+.closing form{display:flex;gap:10px;flex-wrap:wrap}.closing form input{flex:1 1 220px;border-color:transparent}
 </style>
 <section class="closing navy" aria-labelledby="ch">
 <svg id="lanes" aria-hidden="true" preserveAspectRatio="none"></svg>
 <div class="in">
 <div style="display:flex;flex-direction:column;gap:16px"><span class="label"><span class="dot"></span>Let’s start with your store</span><h2 id="ch" style="font-size:clamp(2.2rem,5vw,3.6rem)">Connect the moments.<br><span class="dim">Build the case.</span></h2></div>
 <div style="display:flex;flex-direction:column;gap:16px"><p style="color:#d5e0ea;font-size:1.0625rem">Tell us about your cameras and how you handle incidents. We’ll walk you through where TYTIS could fit.</p>
+<p class="onlist" id="on1" hidden style="color:#fff">✓ You’re on the list.</p>
+<div id="slot1"></div>
 <form id="f1" novalidate><label for="email1" class="skip">Email</label><input id="email1" type="email" autocomplete="email" placeholder="you@yourstore.com" required><button class="btn btn-light" type="submit" style="min-height:52px">Join the waitlist</button></form>
 <p class="small" id="f1msg" style="color:var(--mist)"></p></div>
 </div>
@@ -367,7 +382,7 @@ footer .logo svg{height:24px;width:auto}
 </style>
 <footer><div class="wrap">
 <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap"><span class="logo"><svg viewBox="0 0 321.5 100.0" height="30" role="img" aria-label="TYTIS"><g transform="translate(0 0) scale(1.0)"><path d="M10 26H90M10 50H90M10 74H90" fill="none" stroke="#0e2236" stroke-linecap="round" stroke-width="3"/><path d="M24 26C40 26 34 50 50 50S60 74 76 74" fill="none" stroke="#0e2236" stroke-linecap="round" stroke-width="6"/><circle cx="24" cy="26" r="7" fill="#0e2236"/><circle cx="50" cy="50" r="7" fill="#0e2236"/><circle cx="76" cy="74" r="8.5" fill="#ff6b5b"/></g><path fill="#0e2236" d="M140.95995483398437 71.6V34.32010375976562H126.6V28.4H161.6000244140625V34.32010375976562H147.2400695800781V71.6Z M186.4300085449219 71.6V53.76001586914062L171.81 28.4H179.13013549804688L189.61006713867187 46.55988403320312L200.07 28.4H207.39013549804687L192.79012573242187 53.76001586914062V71.6Z M231.34995483398436 71.6V34.32010375976562H216.98999999999998V28.4H251.99002441406247V34.32010375976562H237.6300695800781V71.6Z M264.59999999999997 71.6V28.4H270.8801147460937V71.6Z M302.7300402832031 72.5Q298.0700317382812 72.5 294.33502441406245 70.89499450683593Q290.6000170898437 69.28998901367187 288.1850134277343 66.30997772216796Q285.77000976562493 63.32996643066406 285.0700122070312 59.21994995117187L291.5901342773437 58.219934082031244Q292.58012878417964 62.179919433593746 295.7301086425781 64.37990783691406Q298.8800885009765 66.57989624023438 303.0900512695312 66.57989624023438Q305.690015258789 66.57989624023438 307.8899963378906 65.75990783691407Q310.08997741699216 64.93991943359374 311.4199703979492 63.394938659667964Q312.7499633789062 61.849957885742185 312.7499633789062 59.679980468749996Q312.7499633789062 58.51001159667968 312.3499758911132 57.61002899169921Q311.9499884033203 56.710046386718744 311.2350045776367 56.045054016113276Q310.5200207519531 55.38006164550781 309.52003143310543 54.880062866210935Q308.52004211425776 54.38006408691406 307.3300378417968 54.02006225585937L296.25002929687497 50.740061035156245Q294.6300512695312 50.27006774902343 292.9550518798827 49.50007446289062Q291.2800524902343 48.73008117675781 289.8800427246093 47.49008178710937Q288.48003295898434 46.25008239746093 287.61502258300777 44.40007171630859Q286.7500122070312 42.55006103515625 286.7500122070312 39.92003295898437Q286.7500122070312 35.920011596679686 288.8050204467773 33.145005187988275Q290.8600286865234 30.36999877929687 294.3600384521484 28.944999694824215Q297.8600482177734 27.52000061035156 302.2100537109375 27.540001220703118Q306.60005859374996 27.580002441406243 310.06006164550774 29.080000610351558Q313.5200646972656 30.579998779296872 315.81506927490227 33.39499816894531Q318.110073852539 36.20999755859375 318.99008422851557 40.180002441406245L312.26995605468744 41.34002319335937Q311.8099548339843 38.890044555664055 310.3499652099609 37.135063781738275Q308.88997558593746 35.380083007812495 306.7499972534179 34.44009460449218Q304.61001892089837 33.50010620117187 302.1300512695312 33.46010498046875Q299.72008117675773 33.420103759765624 297.7350988769531 34.20009185791015Q295.7501165771484 34.98007995605468 294.5601242065429 36.38006225585937Q293.37013183593746 37.780044555664055 293.37013183593746 39.620025634765625Q293.37013183593746 41.420001831054684 294.4151211547851 42.52498840332031Q295.46011047363277 43.62997497558594 297.0100964355468 44.27496856689453Q298.56008239746086 44.91996215820312 300.09007324218743 45.33995849609374L308.0700439453124 47.599945068359375Q309.5700549316406 48.009947509765624 311.4800628662109 48.71494934082031Q313.3900708007812 49.419951171875 315.17507629394527 50.689953308105466Q316.96008178710935 51.95995544433593 318.1250848388671 54.034958801269525Q319.29008789062493 56.10996215820312 319.29008789062493 59.27996826171874Q319.29008789062493 62.529982299804686 317.97007965087886 65.00998931884766Q316.6500714111328 67.48999633789062 314.35006164550776 69.14999847412108Q312.05005187988274 70.81000061035155 309.06004486083975 71.65500030517578Q306.0700378417968 72.5 302.7300402832031 72.5Z"/></svg></span><span>Made for the people behind the counter.</span></div>
-<nav aria-label="Footer"><a href="#privacy">Privacy approach</a><a href="https://www.instagram.com/tytis.io/" rel="noopener" target="_blank">Instagram</a><a href="https://www.facebook.com/tytis.io" rel="noopener" target="_blank">Facebook</a><span>© 2026 TYTIS</span></nav>
+<nav aria-label="Footer"><a href="#why">Privacy approach</a><a href="https://www.instagram.com/tytis.io/" rel="noopener" target="_blank" style="display:inline-flex;align-items:center;gap:8px"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077"/></svg>Instagram</a><a href="https://www.facebook.com/tytis.io" rel="noopener" target="_blank" style="display:inline-flex;align-items:center;gap:8px"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z"/></svg>Facebook</a><span>© 2026 TYTIS</span></nav>
 </div></footer>
 
 <script>
@@ -381,6 +396,16 @@ words($('h1 .l1'), 'Your cameras.', 0.05); words($('h1 .l2'), 'A clearer case.',
 
 /* header border on scroll */
 const hd = $('header'); const onS = () => hd.classList.toggle('scrolled', scrollY > 8); addEventListener('scroll', onS, { passive: true }); onS();
+const setHH = () => { const h = hd.offsetHeight; document.documentElement.style.setProperty('--hh', h + 'px'); document.documentElement.style.scrollPaddingTop = (h + 8) + 'px'; };
+new ResizeObserver(setHH).observe(hd); setHH();
+/* nav: jump to each section below the fixed bar, and mark the one in view */
+const links = $$('.nav a'), secs = links.map(a => $(a.getAttribute('href')));
+links.forEach(a => a.addEventListener('click', e => { const t = $(a.getAttribute('href')); if (!t) return; e.preventDefault();
+  const y = t.getBoundingClientRect().top + scrollY - hd.offsetHeight + (t.id === 'demo' ? -24 : 0); scrollTo({ top: Math.max(0, y), behavior: RM ? 'auto' : 'smooth' }); history.replaceState(null, '', a.getAttribute('href')); }));
+const spy = () => { const line = hd.offsetHeight + innerHeight * .3; let cur = -1; secs.forEach((s, i) => { if (s && s.getBoundingClientRect().top <= line) cur = i; });
+  if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) cur = secs.length - 1;
+  if (cur === spy.last) return; spy.last = cur; links.forEach((a, i) => a.classList.toggle('on', i === cur)); const n = $('.nav'), on = links[cur]; if (on && n.scrollWidth > n.clientWidth) n.scrollTo({ left: on.offsetLeft - n.offsetLeft - 4, behavior: 'smooth' }); };
+addEventListener('scroll', () => requestAnimationFrame(spy), { passive: true }); spy();
 
 /* reveal on view */
 const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -10% 0px' });
@@ -443,46 +468,87 @@ const render = (q) => {
   lis.forEach((li, i) => { li.classList.toggle('cur', i === stage - 1); li.style.opacity = (still || i === stage - 1) ? 1 : .4; });
   const c = caps[stage - 1]; cap.innerHTML = `<strong>${c[0]}</strong> · ${c[1]}`;
 };
+const sizeRoot = () => { if (RM) { root.style.height = 'auto'; return; } const travel = Math.max(1050, innerHeight * 1.5); root.style.height = (stageEl.offsetHeight + hd.offsetHeight + travel) + 'px'; };
 const measure = () => {
   if (RM) { if (p !== 1) { p = 1; still = true; how.classList.add('still'); render(1); } return; }
   const r = root.getBoundingClientRect(), vh = innerHeight; let q;
   still = r.top >= 0 && r.bottom <= vh; how.classList.toggle('still', still);
-  if (still) q = 1; else { const travel = r.height - stageEl.offsetHeight - 96; q = travel > 0 ? (-r.top + 96) / travel : 1; }
+  if (still) q = 1; else { const hh = hd.offsetHeight, travel = r.height - stageEl.offsetHeight - hh; q = travel > 0 ? (-r.top + hh) / travel : 1; }
   q = Math.max(0, Math.min(1, q)); if (Math.abs(q - p) > 0.002) { p = q; render(q); }
 };
 let tick = false; const onScroll = () => { if (tick) return; tick = true; requestAnimationFrame(() => { tick = false; measure(); }); };
-addEventListener('scroll', onScroll, { passive: true }); addEventListener('resize', onScroll);
-new ResizeObserver(([e]) => { const n = e.contentRect.width < 820; if (n !== narrow) { narrow = n; how.classList.toggle('narrow', n); $('#svgW').style.display = n ? 'none' : 'block'; $('#svgN').style.display = n ? 'block' : 'none'; root.style.height = n ? '1500px' : '1700px'; p = -1; } measure(); }).observe(how);
+addEventListener('scroll', onScroll, { passive: true }); addEventListener('resize', () => { sizeRoot(); onScroll(); });
+new ResizeObserver(([e]) => { const n = e.contentRect.width < 820; if (n !== narrow) { narrow = n; how.classList.toggle('narrow', n); $('#svgW').style.display = n ? 'none' : 'block'; $('#svgN').style.display = n ? 'block' : 'none'; p = -1; } sizeRoot(); measure(); }).observe(how);
 
-/* closing lanes */
-const ln = $('#lanes');
-const drawLanes = () => { const w = ln.clientWidth, h = ln.clientHeight; ln.setAttribute('viewBox', `0 0 ${w} ${h}`); const nar = w < 760, ys = nar ? [h * .06, h * .14, h * .22] : [h * .16, h * .32, h * .48], x0 = nar ? w * .3 : w * .5, x1 = w + 40, a = x0 + (x1 - x0) * .1, b = x0 + (x1 - x0) * .45, c = x0 + (x1 - x0) * .8, k = (x1 - x0) * .14;
+/* closing lanes: scrubbed by scroll, same motion as the story chart, both directions */
+const ln = $('#lanes'), sec = $('.closing'); let lp = null, lq = -1;
+const drawLanes = () => { const w = ln.clientWidth, h = ln.clientHeight, nar = w < 760; ln.setAttribute('viewBox', `0 0 ${w} ${h}`);
+  const ys = nar ? [40, 84, 128] : [h * .18, h * .34, h * .5], x0 = nar ? w * .2 : w * .48, x1 = w + 40,
+    a = x0 + (x1 - x0) * .1, b = x0 + (x1 - x0) * .45, c = x0 + (x1 - x0) * .8, k = (x1 - x0) * .14, sw = nar ? 1.4 : 1;
+  const d = `M${a} ${ys[0]}C${a + k} ${ys[0]} ${b - k} ${ys[1]} ${b} ${ys[1]}S${c - k} ${ys[2]} ${c} ${ys[2]}`;
   ln.innerHTML = ys.map(y => `<path d="M${x0 - 300} ${y}H${x1}" stroke="#cfe8ff" stroke-opacity=".12" stroke-width="1.5"/>`).join('') +
-  `<path id="lp" d="M${a} ${ys[0]}C${a + k} ${ys[0]} ${b - k} ${ys[1]} ${b} ${ys[1]}S${c - k} ${ys[2]} ${c} ${ys[2]}" fill="none" stroke="#cfe8ff" stroke-opacity=".35" stroke-width="2" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1" style="transition:stroke-dashoffset 2.2s cubic-bezier(.5,0,.2,1)"/>` +
-  `<circle cx="${a}" cy="${ys[0]}" r="5" fill="#cfe8ff" fill-opacity=".5"/><circle cx="${b}" cy="${ys[1]}" r="5" fill="#cfe8ff" fill-opacity=".5"/><circle id="lc" cx="${c}" cy="${ys[2]}" r="0" fill="#ff6b5b" style="transition:r .5s 2s cubic-bezier(.3,1.7,.5,1)"/>`; };
+    `<path d="${d}" fill="none" stroke="#cfe8ff" stroke-opacity=".12" stroke-width="${1.5 * sw}" stroke-dasharray="2 8" stroke-linecap="round"/>` +
+    `<path class="LP" d="${d}" fill="none" stroke="#cfe8ff" stroke-opacity=".3" stroke-width="${2 * sw}" stroke-linecap="round" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1"/>` +
+    `<circle cx="${a}" cy="${ys[0]}" r="${5 * sw}" fill="#cfe8ff" fill-opacity=".45"/>` +
+    `<circle class="LN2" cx="${b}" cy="${ys[1]}" r="${4 * sw}" fill="#0e2236" stroke="#cfe8ff" stroke-opacity=".35" stroke-width="1.5" style="transition:r .35s cubic-bezier(.3,1.7,.5,1),fill .2s"/>` +
+    `<circle class="LN3" cx="${c}" cy="${ys[2]}" r="${4 * sw}" fill="#0e2236" stroke="#cfe8ff" stroke-opacity=".35" stroke-width="1.5" style="transition:r .35s cubic-bezier(.3,1.7,.5,1),fill .2s,stroke .2s"/>` +
+    `<g class="LD" style="opacity:.85"><circle class="halo" r="${6 * sw}" fill="#ff6b5b" fill-opacity=".6"/><circle r="${5 * sw}" fill="#ff6b5b"/></g>`;
+  ln.dataset.sw = sw; lp = $('.LP', ln); lq = -1; scrubLanes(); };
+const scrubLanes = () => { if (!lp) return;
+  const vh = innerHeight, r = sec.getBoundingClientRect(), docTop = r.top + scrollY, maxScroll = document.documentElement.scrollHeight - vh;
+  const endTop = Math.max(vh * .25, docTop - maxScroll), span = Math.max(1, vh * .95 - endTop);
+  let q = RM ? 1 : (vh * .95 - r.top) / span; q = Math.max(0, Math.min(1, q)); if (Math.abs(q - lq) < .002) return; lq = q;
+  const sw = +ln.dataset.sw, L = lp.getTotalLength(), pt = lp.getPointAtLength(L * q), at2 = q >= .48, at3 = q >= .995;
+  lp.setAttribute('stroke-dashoffset', 1 - q);
+  const D = $('.LD', ln); D.setAttribute('transform', `translate(${pt.x} ${pt.y})`); D.style.opacity = at3 || q <= 0 ? 0 : 1;
+  const n2 = $('.LN2', ln), n3 = $('.LN3', ln);
+  n2.setAttribute('r', (at2 ? 5 : 4) * sw); n2.setAttribute('fill', at2 ? 'rgba(207,232,255,.45)' : '#0e2236');
+  n3.setAttribute('r', (at3 ? 6.5 : 4) * sw); n3.setAttribute('fill', at3 ? 'rgba(255,107,91,.85)' : '#0e2236'); n3.setAttribute('stroke-opacity', at3 ? 0 : .35); };
 drawLanes(); new ResizeObserver(drawLanes).observe(ln);
-new IntersectionObserver(([e]) => { if (e.isIntersecting) { $('#lp').style.strokeDashoffset = 0; $('#lc').setAttribute('r', 8); } }, { threshold: .4 }).observe(ln);
+let lt = false; addEventListener('scroll', () => { if (lt) return; lt = true; requestAnimationFrame(() => { lt = false; scrubLanes(); }); }, { passive: true });
+addEventListener('resize', scrubLanes);
 
-/* waitlist funnel (Netlify form "pilot": name, email, store, message) */
-const st = { email: '', type: '', cams: '', need: '', step: 0 };
-const opts = { type: ['Convenience', 'Liquor', 'Smoke shop', 'Phone and electronics', 'Other'], cams: ['1 to 4', '5 to 8', '9 to 16', '17 or more'], need: ['Spotting repeat offenders', 'Finding footage faster', 'Reports for police or insurance', 'Something else'] };
+/* waitlist: email is the only required thing. Netlify form "pilot" (email, store, message).
+   The optional answers are a second submission with the same email; the sheet script adds them to that row. */
+const st = { email: '', cams: '', brand: '', joined: false, extraSent: false };
+const opts = { cams: ['1 to 4', '5 to 8', '9 to 16', '17+'], brand: ['Hikvision', 'Dahua', 'Lorex', 'Swann', 'Reolink', 'Other', 'Not sure'] };
 $$('.chips').forEach(g => { const k = g.dataset.key; g.innerHTML = opts[k].map(o => `<button type="button" class="chip" aria-pressed="false">${o}</button>`).join('');
   g.addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; const on = b.getAttribute('aria-pressed') !== 'true'; $$('.chip', g).forEach(x => x.setAttribute('aria-pressed', 'false')); b.setAttribute('aria-pressed', on); st[k] = on ? b.textContent : ''; }); });
-const names = ['', 'Your store', 'Your cameras', 'Last one'];
-const show = (n) => { st.step = n; const steps = $('#steps'), done = $('#done');
-  $('#f0').hidden = n > 0; steps.hidden = !(n >= 1 && n <= 3); done.hidden = n !== 4; done.style.display = n === 4 ? 'flex' : 'none';
-  if (n >= 1 && n <= 3) { $$('.step').forEach(s => s.classList.toggle('on', +s.dataset.step === n)); $('#stepName').textContent = `Step ${n} of 3 · ${names[n]}`; $('#stepEmail').textContent = st.email; $('#progBar').style.width = (n / 3 * 100) + '%'; $('#next').textContent = n === 3 ? 'Finish' : 'Continue'; }
-};
 const valid = v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
-const send = () => { const msg = [`Store type: ${st.type || '-'}`, `Camera brand: ${$('#brand').value || '-'}`, `Cameras: ${st.cams || '-'}`, `Needs: ${st.need || '-'}`, `City: ${$('#city').value || '-'}`].join('\n');
-  const body = new URLSearchParams({ 'form-name': 'pilot', name: '', email: st.email, store: $('#store').value, message: msg });
-  if (location.protocol.startsWith('http')) fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body }).catch(() => {}); };
-const start = (email, msgEl) => { if (!valid(email)) { msgEl.textContent = 'Please enter a valid email address.'; msgEl.style.color = 'var(--coral)'; return false; } st.email = email; send(); show(1); return true; };
-$('#f0').addEventListener('submit', e => { e.preventDefault(); start($('#email0').value.trim(), $('#f0msg')); });
-$('#f1').addEventListener('submit', e => { e.preventDefault(); const v = $('#email1').value.trim(); if (start(v, $('#f1msg'))) { $('#email0').value = v; $('#f1msg').style.color = 'var(--mist)'; $('#f1msg').textContent = 'You’re in. Finish your answers at the top of the page ↑'; } });
-$('#next').addEventListener('click', () => { if (st.step === 3) { send(); show(4); } else show(st.step + 1); });
-$('#back').addEventListener('click', () => show(Math.max(0, st.step - 1)));
-$('#skip').addEventListener('click', () => show(4));
+const canPost = location.protocol.startsWith('http') && !/claude\.ai|claudeusercontent/.test(location.host);
+const body = (message) => new URLSearchParams({ 'form-name': 'pilot', 'bot-field': '', name: '', email: st.email, store: '', message });
+const post = async (message) => { if (!canPost) return 'preview';
+  try { const r = await fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: body(message) });
+    const t = r.ok ? await r.text() : ''; return r.ok && !t.includes('id="root"') ? 'ok' : 'fail'; } catch (e) { return 'fail'; } };
+const details = () => { const city = $('#city').value.trim(); const parts = [st.cams && `Cameras: ${st.cams}`, st.brand && `Recorder: ${st.brand}`, city && `City: ${city}`].filter(Boolean); return parts.join(' · '); };
+const join = async (email, msgEl, btn) => {
+  if (!valid(email)) { msgEl.textContent = 'Please enter a valid email address.'; msgEl.style.color = 'var(--coral)'; return false; }
+  st.email = email; const label = btn.innerHTML; btn.disabled = true; btn.textContent = 'Joining…';
+  const res = await post(''); btn.disabled = false; btn.innerHTML = label;
+  if (res === 'fail') { msgEl.textContent = 'That didn’t go through. Please try again, or email donovan.butler@tytis.io.'; msgEl.style.color = 'var(--coral)'; return false; }
+  st.joined = true; const fromBottom = btn.closest('#f1'); const done = $('#done');
+  if (fromBottom) { $('#slot1').appendChild(done); done.style.color = 'var(--ink)'; } 
+  $('#f0').hidden = $('#f1').hidden = true; done.hidden = false; (fromBottom ? $('#on0') : $('#on1')).hidden = false; $('#hbtn').classList.add('away');
+  $('#doneEmail').textContent = res === 'preview' ? `Preview only: nothing was sent for ${email}.` : `We’ll email ${email} about a pilot.`;
+  return true; };
+$('#f0').addEventListener('submit', e => { e.preventDefault(); join($('#email0').value.trim(), $('#f0msg'), $('#f0 button')); });
+$('#f1').addEventListener('submit', async e => { e.preventDefault(); const ok = await join($('#email1').value.trim(), $('#f1msg'), $('#f1 button')); if (ok) $('#f1msg').textContent = ''; });
+/* header button: only when neither signup is on screen; it takes you to the nearest one */
+const hb = $('#hbtn'), seen = new Set();
+const forms = [$('#join'), $('.closing')];
+new IntersectionObserver(es => { es.forEach(e => e.isIntersecting ? seen.add(e.target) : seen.delete(e.target)); hb.classList.toggle('away', st.joined || seen.size > 0); }, { threshold: .35 }).observe(forms[0]);
+new IntersectionObserver(es => { es.forEach(e => e.isIntersecting ? seen.add(e.target) : seen.delete(e.target)); hb.classList.toggle('away', st.joined || seen.size > 0); }, { threshold: .35 }).observe(forms[1]);
+hb.addEventListener('click', e => { e.preventDefault(); const mid = scrollY + innerHeight / 2, d = f => Math.abs(f.getBoundingClientRect().top + scrollY - mid);
+  const t = d(forms[0]) <= d(forms[1]) ? forms[0] : forms[1]; t.scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'center' });
+  const inp = t.querySelector('input[type=email]'); if (inp) setTimeout(() => inp.focus({ preventScroll: true }), RM ? 0 : 600); });
+$('#sendExtra').addEventListener('click', async () => { const d = details(), btn = $('#sendExtra'), m = $('#extraMsg');
+  if (!d) { m.textContent = 'Pick an answer first, or just skip this.'; m.style.color = 'var(--coral)'; return; }
+  btn.disabled = true; btn.textContent = 'Sending…'; const res = await post(d); btn.disabled = false; btn.textContent = 'Send answers';
+  if (res === 'fail') { m.textContent = 'That didn’t send. Please try again.'; m.style.color = 'var(--coral)'; return; }
+  st.extraSent = true; $('#extra').hidden = true; $('#extraDone').hidden = false;
+  if (res === 'preview') $('#extraDone').textContent = 'Preview only: answers weren’t sent. On tytis.io they go to the same row as the email.'; });
+/* answers picked but not sent when the visitor leaves: send them anyway */
+addEventListener('pagehide', () => { const d = details(); if (st.joined && !st.extraSent && d && canPost && navigator.sendBeacon) st.extraSent = navigator.sendBeacon('/', body(d)); });
 }
 </script>
 </body>

@@ -10,6 +10,8 @@
  * Script property PILOT_WEBHOOK_SECRET must match the secret query on the
  * web app URL. Deploy as a web app: execute as the owner, anyone can POST.
  * Email to donovan.butler@tytis.io stays a Netlify notification, not this script.
+ * A second submission with an email already in the sheet adds its note to that
+ * row (the site's optional details step) instead of starting a new row.
  */
 var HEADER = ['time', 'name', 'email', 'store', 'note', 'status'];
 var SECRET_PROPERTY = 'PILOT_WEBHOOK_SECRET';
@@ -77,6 +79,15 @@ function appendSignup_(submission) {
     ensureHeader_(sheet);
     var submissionId = asText_(submission.id);
     if (submissionId && alreadySeen_(submissionId)) return false;
+    // One row per person: the site sends the email first, then optional
+    // details (cameras, recorder, city) as a second submission with the same
+    // email. A later submission adds its note to that row instead of a new row.
+    var existing = findRowByEmail_(sheet, submission.data.email);
+    if (existing) {
+      addDetails_(sheet, existing, submission.data);
+      if (submissionId) remember_(submissionId);
+      return true;
+    }
     var row = sheet.getLastRow() + 1;
     sheet.getRange(row, 1, 1, HEADER.length).setNumberFormat('@');
     sheet.getRange(row, 1, 1, HEADER.length).setValues([[
@@ -92,6 +103,29 @@ function appendSignup_(submission) {
   } finally {
     lock.releaseLock();
   }
+}
+
+function findRowByEmail_(sheet, email) {
+  var wanted = asText_(email).toLowerCase();
+  var last = sheet.getLastRow();
+  if (!wanted || last < 2) return 0;
+  var emails = sheet.getRange(2, 3, last - 1, 1).getValues();
+  for (var i = emails.length - 1; i >= 0; i--) {
+    if (asText_(emails[i][0]).replace(/^'/, '').toLowerCase() === wanted) return i + 2;
+  }
+  return 0;
+}
+
+// Adds to an existing row and never overwrites what is already there.
+function addDetails_(sheet, row, data) {
+  var store = sheet.getRange(row, 4);
+  if (!asText_(store.getValue()) && asText_(data.store)) store.setValue(sheetText_(data.store, 160));
+  var extra = asText_(data.message);
+  if (!extra) return;
+  var note = sheet.getRange(row, 5);
+  var current = asText_(note.getValue());
+  if (current.indexOf(extra) !== -1) return;
+  note.setValue(sheetText_(current ? current + '\n' + extra : extra, 4000));
 }
 
 function ensureHeader_(sheet) {
