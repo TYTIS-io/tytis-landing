@@ -122,12 +122,12 @@ input:focus{outline:none;border-color:var(--navy);box-shadow:0 0 0 4px rgba(14,3
 <div class="wrap hgrid">
 <div>
 <h1 id="h1"><span class="l1"></span><br><span class="l2"></span></h1>
-<p class="lede">Find the footage that matters and keep clips and visit history together in one case. TYTIS is software that runs on the computer you already have, with the cameras you already have.</p>
+<p class="lede">Find the footage that matters and keep clips and visit history together in one case. TYTIS is software that runs on your store’s computer and works with the cameras you already have.</p>
 
 <div class="funnel" id="join">
 <p class="onlist" id="on0" hidden>✓ You’re on the list.</p>
 <form class="row" id="f0" novalidate>
-<label for="email0" class="field" style="flex-basis:100%">Get on the pilot list</label>
+<label for="email0" class="field" style="flex-basis:100%">Get early access</label>
 <input id="email0" type="email" name="email" autocomplete="email" placeholder="you@yourstore.com" required>
 <button class="btn btn-primary" type="submit" style="min-height:52px">Join the waitlist <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
 <p class="small" id="f0msg" style="flex-basis:100%">Just your email. Joining doesn’t book an install.</p>
@@ -418,21 +418,15 @@ const draw = (now) => {
   cx.clearRect(0, 0, W, H); const g = 26, t = (now - t0) / 1000;
   for (let y = g / 2; y < H; y += g) for (let x = g / 2; x < W; x += g) {
     const d = Math.hypot(x - mx, y - my), k = Math.max(0, 1 - d / 180);
-    cx.fillStyle = k > 0 ? `rgba(14,34,54,${0.12 + k * 0.5})` : 'rgba(14,34,54,0.12)';
-    cx.beginPath(); cx.arc(x, y, 1.1 + k * 1.6, 0, 6.283); cx.fill();
-  }
-  if (!RM) { // a single soft coral dot travelling one lane, like a visit
-    const ly = H * 0.86, px = ((t * 70) % (W + 200)) - 100;
-    const gr = cx.createRadialGradient(px, ly, 0, px, ly, 60); gr.addColorStop(0, 'rgba(255,107,91,.35)'); gr.addColorStop(1, 'rgba(255,107,91,0)');
-    cx.fillStyle = gr; cx.beginPath(); cx.arc(px, ly, 60, 0, 6.283); cx.fill();
-    cx.fillStyle = '#ff6b5b'; cx.beginPath(); cx.arc(px, ly, 3.5, 0, 6.283); cx.fill();
+    cx.fillStyle = k > 0 ? `rgba(14,34,54,${0.12 + k * 0.26})` : 'rgba(14,34,54,0.12)';
+    cx.beginPath(); cx.arc(x, y, 1.1 + k * 0.9, 0, 6.283); cx.fill();
   }
 };
-let gridOn = true; const loop = (n) => { if (gridOn) draw(n); if (!RM) requestAnimationFrame(loop); };
+let gridOn = true, dirty = true; const loop = (n) => { if (gridOn && dirty) { draw(n); dirty = false; } requestAnimationFrame(loop); };
 new ResizeObserver(() => { size(); draw(performance.now()); }).observe(cv);
 new IntersectionObserver(([e]) => gridOn = e.isIntersecting).observe(cv);
-$('.hero').addEventListener('pointermove', e => { const r = cv.getBoundingClientRect(); mx = e.clientX - r.left; my = e.clientY - r.top; if (RM) draw(performance.now()); });
-$('.hero').addEventListener('pointerleave', () => { mx = my = -999; if (RM) draw(performance.now()); });
+$('.hero').addEventListener('pointermove', e => { const r = cv.getBoundingClientRect(); mx = e.clientX - r.left; my = e.clientY - r.top; dirty = true; });
+$('.hero').addEventListener('pointerleave', () => { mx = my = -999; dirty = true; });
 requestAnimationFrame(loop);
 
 /* product frame tilt */
