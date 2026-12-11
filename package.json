@@ -5,9 +5,10 @@
   "type": "module",
   "scripts": {
     "dev": "vite --host 127.0.0.1",
-    "build": "node scripts/build.mjs",
+    "build": "node scripts/build-static.mjs",
     "preview": "vite preview --host 127.0.0.1",
-    "check:seo": "node scripts/check-seo.mjs"
+    "check:seo": "node scripts/check-seo.mjs",
+    "build:react": "node scripts/build.mjs"
   },
   "dependencies": {
     "react": "^19.0.0",
