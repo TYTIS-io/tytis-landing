@@ -2,7 +2,7 @@
 
 **The live site is `redesign/`. Start with `redesign/README.md`.** The notes below on the hero, demo and dialogs describe the earlier React site in `src/`. The Netlify Forms and Google Sheet steps still apply to the `pilot` form.
 
-Standalone React + Vite marketing website. This repository is separate from the Umbra/Tytis store application; it does not connect to incident stores, cameras, customer data, or the running product.
+Standalone React + Vite marketing website. This repository is separate from the Tytis store application; it does not connect to incident stores, cameras, customer data, or the running product.
 
 ## Run
 
@@ -66,16 +66,13 @@ Production Vite build passes. Static asset references checked; transparent devic
 ## Founder profiles and product film
 
 Edit `src/content/founders.js` for Donovan Butler and Mikyla Staton's profiles,
-local portraits, short bios, and LinkedIn links. Copy is
-based on the supplied August 2026 resume (Mikyla), CV (Donovan), and subsequent
-user-provided updates. Both profiles omit standalone achievement/stat blocks.
-Donovan's bio describes AI research without a duration and includes
-the user-supplied BNY data-warehousing experience, enterprise observability,
-founding engineering work at Engevity, and cloud security testing and monitoring.
-Unrelated project metrics are omitted. Mikyla's bio focuses on surveillance,
-evidence, and security alerts.
-Both founders use the confirmed co-founder title; no executive titles, completed
-degrees, or pending certifications are inferred from their resumes.
+local portraits, short bios, and LinkedIn links. Both profiles omit standalone
+achievement/stat blocks. Donovan's bio describes AI research without a duration
+and includes the user-supplied BNY data-warehousing experience, enterprise
+observability, and cloud security testing and monitoring. Unrelated project
+metrics are omitted. Mikyla's bio focuses on surveillance, evidence, and
+security alerts. Both founders use the confirmed co-founder title; no executive
+titles, completed degrees, or pending certifications are inferred.
 
 The #demo section uses the existing 85-second narrated actual-app film in
 `public/media/tytis-product-demo.mp4`, with a local poster, English WebVTT captions
