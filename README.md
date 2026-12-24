@@ -1,5 +1,7 @@
 # Tytis landing page
 
+**The live site is `redesign/`. Start with `redesign/README.md`.** The notes below on the hero, demo and dialogs describe the earlier React site in `src/`. The Netlify Forms and Google Sheet steps still apply to the `pilot` form.
+
 Standalone React + Vite marketing website. This repository is separate from the Umbra/Tytis store application; it does not connect to incident stores, cameras, customer data, or the running product.
 
 ## Run

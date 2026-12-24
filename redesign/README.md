@@ -1,19 +1,34 @@
-# TYTIS landing redesign (Lanes brand)
+# TYTIS landing page
 
-`index.html` is a single self-contained page: open it straight in a browser, no build needed.
-Fonts load from Google Fonts; logo, icons and photos are inlined.
+This folder is the live site. `npm run build` copies it and `public/` into `dist/`.
+Preview it with `npm run build && npm run preview`.
 
-What's in it
-- Dot-grid hero that lights up under the cursor, word-by-word blur-in headline, shimmer CTA
-- Waitlist: just an email, in two places (hero and closing card). Each completes in place. The header
-  button only shows when neither form is on screen. Joining sends one Netlify `pilot` submission (email only).
-  The confirmation then offers three optional taps (camera count, recorder brand, city), sent as a second
-  submission with the same email; `scripts/pilot-waitlist.gs` adds that note to the existing row, so one
-  person = one sheet row. Picked-but-unsent answers go via sendBeacon when the visitor leaves.
-  The sheet only fills once the 7 setup steps in the main README are done and the page is deployed on Netlify.
-- Store-type marquee, pinned scroll timeline (entrance → aisle 3 → register), "How it runs" layer stack,
-  spotlight privacy cards, founders, FAQ, closing card with the lanes drawing in
-- Respects reduced motion; no horizontal scroll at 360 px
+- `index.html`: the page, its styles and its state (calculator, example alert, form).
+- `page.js`: keeps the page in step with that state.
+- `motion.js`: scroll motion, both directions. Off when the visitor asks for reduced motion.
+- `funnel.js`: where a visitor came from, the steps they took, and where a lead goes.
+- `config.js`: the only file to edit to turn on Loops and PostHog.
+- `assets/`: logo, founder photos and fonts. Nothing loads from another site until Loops or PostHog is turned on.
 
-Not wired into the Vite/React app yet. To ship: port the sections into `src/` or serve this file as the root.
-Open items: scheduling link, demo video link, legal review of the face-data line.
+## Where a lead goes
+
+Every submission is saved in Netlify Forms under `pilot`, with a "Came from" note. With `loopsFormId` set it
+also goes to Loops. The visitor sees a thank-you if either one worked. On localhost nothing is sent.
+
+## Turn on Loops and PostHog
+
+1. `loopsFormId`: Loops > Forms > Settings, the last part of the Form Endpoint. Add a contact property with
+   the API name `storeName` in Loops first.
+2. `posthogKey`: the PostHog project API key. It starts with `phc_`.
+
+Both values are public. Never put a Loops API key or a PostHog personal key in this repo.
+
+PostHog runs without cookies, screen recordings or automatic capture. It never receives emails or store names.
+Steps sent: `$pageview`, `example_alert_used`, `calculator_used`, `talk_clicked`, `form_started`, `lead_sent`,
+`lead_failed`, `social_clicked`. Each has a `source`.
+
+## Links for posts
+
+- Instagram: `https://tytis.io/?utm_source=instagram&utm_campaign=bio`
+- Facebook: `https://tytis.io/?utm_source=facebook&utm_campaign=page`
+- Store visits (QR code): `https://tytis.io/?utm_source=visit&utm_campaign=card`
