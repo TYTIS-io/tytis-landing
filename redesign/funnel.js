@@ -10,20 +10,35 @@
   const source = [from || 'direct', clean(q.get('utm_campaign'))].filter(Boolean).join(' / ');
 
   // PostHog loads only with a key. No cookies, no screen recordings, no automatic capture of typing.
+  // array.js is loaded with async, so capture waits for init's loaded callback. Auto $pageview is off:
+  // it fires on a later tick and would miss `source`. Lead events skip the batch queue so they leave
+  // before the tab closes. send_instantly and transport are capture() options, not init() options.
   const waiting = [];
   let ready = false;
-  const track = (name, props) => {
+  const track = (name, props, options) => {
     if (!cfg.posthogKey) return;
-    ready ? window.posthog.capture(name, props) : waiting.push([name, props]);
+    ready ? window.posthog.capture(name, props, options) : waiting.push([name, props, options]);
   };
   if (cfg.posthogKey) {
     const s = document.createElement('script');
     s.src = cfg.posthogHost.replace('.i.', '-assets.i.') + '/static/array.js';
     s.async = true;
     s.onload = () => {
-      window.posthog.init(cfg.posthogKey, { api_host: cfg.posthogHost, persistence: 'memory', autocapture: false, disable_session_recording: true, capture_pageview: true });
-      ready = true;
-      waiting.splice(0).forEach(([n, p]) => track(n, p));
+      window.posthog.init(cfg.posthogKey, {
+        api_host: cfg.posthogHost,
+        persistence: 'memory',
+        autocapture: false,
+        disable_session_recording: true,
+        capture_pageview: false,
+        capture_pageleave: true,
+        request_batching: false,
+        loaded: (ph) => {
+          ph.register({ source });
+          ph.capture('$pageview', { source }, { send_instantly: true });
+          ready = true;
+          waiting.splice(0).forEach(([n, p, o]) => track(n, p, o));
+        },
+      });
     };
     document.head.append(s);
   }
@@ -67,7 +82,7 @@
     const safe = (p) => p.catch(() => 'failed');
     const [saved, loops] = await Promise.all([safe(toNetlify(email, store)), cfg.loopsFormId ? safe(toLoops(email, store)) : 'off']);
     const ok = saved === 'sent' || loops === 'sent';
-    track(ok ? 'lead_sent' : 'lead_failed', { source, netlify: saved, loops });
+    track(ok ? 'lead_sent' : 'lead_failed', { source, netlify: saved, loops }, { send_instantly: true, transport: 'sendBeacon' });
     return ok ? 'sent' : 'failed';
   };
 })();
