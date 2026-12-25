@@ -68,7 +68,23 @@ jobs:
           if bootstrap_version or agents_sha:
               instruction_version = f"{bootstrap_version or 'unpinned'}+{(agents_sha or 'no-agents')[:12]}"
 
-          event_id_src = f"{repo}|{event_name}|{payload.get('action')}|{os.environ.get('SHA')}|{payload.get('pull_request', {}).get('number')}|{(payload.get('workflow_run') or {}).get('id')}|{(payload.get('issue') or {}).get('number')}"
+          event_id_src = "|".join(
+              str(part)
+              for part in (
+                  repo,
+                  event_name,
+                  payload.get("action"),
+                  os.environ.get("SHA"),
+                  os.environ.get("GITHUB_RUN_ID"),
+                  (payload.get("pull_request") or {}).get("number"),
+                  (payload.get("workflow_run") or {}).get("id"),
+                  (payload.get("issue") or {}).get("number"),
+                  (payload.get("label") or {}).get("name"),
+                  (payload.get("review") or {}).get("id"),
+                  (payload.get("assignee") or {}).get("login"),
+                  (payload.get("sender") or {}).get("login"),
+              )
+          )
           event = {
               "schema_version": 1,
               "event_id": hashlib.sha256(event_id_src.encode()).hexdigest()[:32],

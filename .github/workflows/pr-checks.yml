@@ -177,7 +177,9 @@ jobs:
           test "$status" = pass
 
       - name: Invariants
-        run: python scripts/check_invariants.py --json | tee artifacts/invariants.json
+        run: |
+          set -o pipefail
+          python scripts/check_invariants.py --json | tee artifacts/invariants.json
 
       - name: Gitleaks
         env:
@@ -187,6 +189,7 @@ jobs:
           file="gitleaks_${ver}_linux_x64.tar.gz"
           curl -fsSL -o "$file" \
             "https://github.com/gitleaks/gitleaks/releases/download/v${ver}/${file}"
+          set -o pipefail
           echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  ${file}" \
             | sha256sum -c -
           tar -xzf "$file" gitleaks
@@ -215,9 +218,26 @@ jobs:
           fi
 
       - name: Lightweight SAST
+        env:
+          ADOPT_MODE: ${{ steps.stack.outputs.adopt_mode }}
+          BASE_REF: ${{ github.base_ref }}
         run: |
+          set -euo pipefail
           python -m pip install semgrep
-          semgrep scan --config p/ci --error --quiet
+          mkdir -p artifacts
+          # Record the full-tree scan without writing into the work tree first.
+          # Untracked CI artifacts must not pollute a later baseline scan.
+          semgrep scan --config p/ci --json --output "${RUNNER_TEMP}/semgrep-full.json" || true
+          cp "${RUNNER_TEMP}/semgrep-full.json" artifacts/semgrep-full.json
+          if [ "$ADOPT_MODE" = "true" ] && [ -n "$BASE_REF" ]; then
+            git fetch --no-tags origin "+refs/heads/${BASE_REF}:refs/remotes/origin/${BASE_REF}"
+            git rev-parse --verify "origin/${BASE_REF}"
+            semgrep scan --config p/ci --error --quiet \
+              --exclude artifacts \
+              --baseline-commit "origin/${BASE_REF}"
+          else
+            semgrep scan --config p/ci --error --quiet --exclude artifacts
+          fi
 
       - name: Check-weakening guard
         run: |
@@ -277,5 +297,7 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: validation-summary
-          path: artifacts/validation-summary.json
+          path: |
+            artifacts/validation-summary.json
+            artifacts/semgrep-full.json
           if-no-files-found: warn

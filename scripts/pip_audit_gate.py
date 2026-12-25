@@ -96,10 +96,10 @@ def _cvss3_score(vector: str) -> float | None:
     if impact <= 0:
         return 0.0
     if scope_changed:
-        raw = min(1.08 * (impact + exploit), 10)
+        score = min(1.08 * (impact + exploit), 10.0)
     else:
-        raw = min(impact + exploit, 10)
-    return math.ceil(raw * 10) / 10
+        score = min(impact + exploit, 10.0)
+    return math.ceil(score * 10) / 10
 
 
 def _severity_from_cvss(score: float) -> str:
@@ -189,11 +189,14 @@ def _iter_vulns(payload: Any) -> list[dict[str, Any]]:
             if isinstance(item, dict):
                 found.append(item)
         return found
-    dependencies = []
+    raw_dependencies: Any = []
     if isinstance(payload, dict):
-        dependencies = payload.get("dependencies") or []
+        raw_dependencies = payload.get("dependencies") or []
     elif isinstance(payload, list):
-        dependencies = payload
+        raw_dependencies = payload
+    dependencies: list[Any] = (
+        raw_dependencies if isinstance(raw_dependencies, list) else []
+    )
     for dep in dependencies:
         if not isinstance(dep, dict):
             continue
@@ -330,8 +333,14 @@ def main(argv: list[str] | None = None) -> int:
     vulns = _iter_vulns(payload)
     blocking: list[str] = []
     if not vulns:
-        print("pip-audit: no known vulnerabilities.")
-        return 0 if result.returncode in {0, 1} else result.returncode
+        if result.returncode == 0:
+            print("pip-audit: no known vulnerabilities.")
+            return 0
+        print(
+            "pip-audit exited nonzero and no vulnerability findings were parsed.",
+            file=sys.stderr,
+        )
+        return result.returncode or 1
 
     cache: dict[str, str | None] = {}
     print(f"pip-audit findings ({len(vulns)}):")
@@ -354,7 +363,8 @@ def main(argv: list[str] | None = None) -> int:
                 package = str(first.get("ref") or "")
         line = f"  {severity:8} {ident} {package}".rstrip()
         print(line)
-        if _rank(severity) >= threshold:
+        rank = _rank(severity)
+        if rank < 0 or rank >= threshold:
             blocking.append(line)
 
     if blocking:

@@ -1,5 +1,6 @@
 # Optional lightweight hygiene: PR body links an issue, and claimed work uses ready.
-# Owner-directed, bootstrap, chore, and maintenance PRs may skip the issue link.
+# Owner-directed, bootstrap, chore, and maintenance PRs may skip the issue link
+# only with an exempt label or a dedicated "Issue-link exempt:" line.
 
 name: pr-issue-hygiene
 
@@ -20,45 +21,16 @@ jobs:
   hygiene:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          script: |
-            const pull = context.payload.pull_request;
-            const body = pull.body || "";
-            const labels = (pull.labels || []).map((label) =>
-              typeof label === "string" ? label : label.name
-            );
-            const exemptLabels = new Set([
-              "owner-directed",
-              "bootstrap",
-              "chore",
-              "maintenance",
-            ]);
-            const exemptMarker = /\b(owner-directed|bootstrap(?:\s+harness)?|chore|maintenance)\b/i;
-            if (labels.some((name) => exemptLabels.has(String(name).toLowerCase()))
-                || exemptMarker.test(body)) {
-              core.info("Exempt maintenance pull request; issue link not required.");
-              return;
-            }
-            const closes = [...body.matchAll(/\b(Closes|Refs)\s+#(\d+)/gi)];
-            if (closes.length === 0) {
-              core.setFailed("Pull request body must say Closes #N or Refs #N.");
-              return;
-            }
-            for (const match of closes) {
-              const number = Number(match[2]);
-              const issue = await github.rest.issues.get({
-                owner: context.repo.owner,
-                repo: context.repo.repo,
-                issue_number: number,
-              });
-              const issueLabels = (issue.data.labels || []).map((label) =>
-                typeof label === "string" ? label : label.name
-              );
-              if (match[1].toLowerCase() === "closes"
-                  && !issueLabels.includes("ready")
-                  && !issueLabels.includes("in-progress")) {
-                core.setFailed(`Issue #${number} is missing the ready or in-progress label.`);
-                return;
-              }
-            }
+          python-version: "3.12"
+
+      - name: Check issue link
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+          PR_LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
+        run: python scripts/pr_issue_hygiene.py

@@ -211,7 +211,13 @@ def discover_jsonl(paths: Iterable[Path]) -> list[Path]:
         if path.is_file() and path.suffix == ".jsonl":
             found.append(path)
         elif path.is_dir():
-            found.extend(sorted(p for p in path.rglob("*.jsonl") if p.is_file()))
+            found.extend(
+                sorted(
+                    candidate
+                    for candidate in path.rglob("*.jsonl")
+                    if candidate.is_file() and "examples" not in candidate.parts
+                )
+            )
     unique: list[Path] = []
     seen: set[Path] = set()
     for path in found:

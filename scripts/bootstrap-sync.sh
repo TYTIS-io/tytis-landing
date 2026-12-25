@@ -95,6 +95,7 @@ add_map "templates/.github/workflows/pr-issue-hygiene.yml" ".github/workflows/pr
 add_map "templates/scripts/check_invariants.py" "scripts/check_invariants.py"
 add_map "templates/scripts/detect_stack.py" "scripts/detect_stack.py"
 add_map "templates/scripts/pip_audit_gate.py" "scripts/pip_audit_gate.py"
+add_map "templates/scripts/pr_issue_hygiene.py" "scripts/pr_issue_hygiene.py"
 add_map "scripts/bootstrap-sync.sh" "scripts/bootstrap-sync.sh"
 
 while IFS= read -r -d '' file; do

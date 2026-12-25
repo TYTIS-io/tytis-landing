@@ -373,9 +373,10 @@ class LiveClient:
                 collected.extend(payload)
             else:
                 collected.extend(_as_list(payload))
-                if not _next_link(link):
-                    break
-            url = _next_link(link)
+            next_url = _next_link(link)
+            if next_url is None:
+                break
+            url = next_url
         if isinstance(first, dict):
             merged = dict(first)
             for key in ("workflow_runs", "items", "check_runs", "jobs"):
@@ -436,6 +437,40 @@ def _login(user: Any) -> str:
     if isinstance(user, dict):
         return str(user.get("login") or "")
     return ""
+
+
+def github_event_id_parts(
+    repo: str,
+    github_event: str,
+    github_action: str | None,
+    *,
+    pull_request_number: int | None = None,
+    issue_number: int | None = None,
+    run_id: object = None,
+    label: str | None = None,
+    review: object = None,
+    assignee: str | None = None,
+    sender: str | None = None,
+    extra: object = None,
+) -> tuple[object, ...]:
+    """Stable identity for a github.event row.
+
+    Distinct run ids, labels, reviews, assignees, and senders must not collide.
+    """
+    return (
+        repo,
+        "github.event",
+        github_event,
+        github_action,
+        pull_request_number,
+        issue_number,
+        run_id,
+        label,
+        review,
+        assignee,
+        sender,
+        extra,
+    )
 
 
 def _is_bugbot(user: Any, body: str | None = None) -> bool:
@@ -646,6 +681,8 @@ def _events_for_pull(
     reviews = client.reviews(number)
     review_comments = client.review_comments(number)
     issue_comments = client.issue_comments(number)
+    timeline = client.issue_timeline(number)
+    sender = _login(pull.get("user"))
     base = pull.get("base") or {}
     head = pull.get("head") or {}
     events: list[dict[str, Any]] = []
@@ -690,7 +727,14 @@ def _events_for_pull(
         github_action="opened",
         pull_request_number=number,
         issue_number=issue_number,
-        stable_parts=(repo, "github.event", "pull_request", number, "opened"),
+        stable_parts=github_event_id_parts(
+            repo,
+            "pull_request",
+            "opened",
+            pull_request_number=number,
+            issue_number=issue_number,
+            sender=sender,
+        ),
     )
     events.append(opened)
     if finished:
@@ -703,7 +747,14 @@ def _events_for_pull(
                 github_action="closed",
                 pull_request_number=number,
                 issue_number=issue_number,
-                stable_parts=(repo, "github.event", "pull_request", number, "closed"),
+                stable_parts=github_event_id_parts(
+                    repo,
+                    "pull_request",
+                    "closed",
+                    pull_request_number=number,
+                    issue_number=issue_number,
+                    sender=sender,
+                ),
             )
         )
 
@@ -711,6 +762,16 @@ def _events_for_pull(
         events.extend(
             _correction_from_review(repo, task_id, number, review, instruction_version)
         )
+        events.extend(
+            _github_events_from_review(
+                repo, instruction_version, number, issue_number, review
+            )
+        )
+    events.extend(
+        _github_events_from_timeline(
+            repo, instruction_version, number, issue_number, timeline
+        )
+    )
     for comment in review_comments:
         events.extend(
             _correction_from_comment(
@@ -740,6 +801,111 @@ def _events_for_pull(
             task_ids,
         )
     )
+    return events
+
+
+def _label_name(payload: Any) -> str:
+    if isinstance(payload, dict):
+        return str(payload.get("name") or "")
+    if isinstance(payload, str):
+        return payload
+    return ""
+
+
+def _assignee_login(payload: Any) -> str:
+    if isinstance(payload, dict):
+        return _login(payload)
+    if isinstance(payload, str):
+        return payload
+    return ""
+
+
+def _github_events_from_review(
+    repo: str,
+    instruction_version: str | None,
+    number: int,
+    issue_number: int | None,
+    review: dict[str, Any],
+) -> list[dict[str, Any]]:
+    review_id = review.get("id")
+    sender = _login(review.get("user"))
+    occurred = (
+        normalize_timestamp(review.get("submitted_at") or review.get("submittedAt"))
+        or utc_now()
+    )
+    state = str(review.get("state") or "submitted").lower() or "submitted"
+    return [
+        _github_event(
+            repo,
+            instruction_version,
+            occurred_at=occurred,
+            github_event="pull_request_review",
+            github_action=state,
+            pull_request_number=number,
+            issue_number=issue_number,
+            stable_parts=github_event_id_parts(
+                repo,
+                "pull_request_review",
+                state,
+                pull_request_number=number,
+                issue_number=issue_number,
+                review=review_id,
+                sender=sender,
+            ),
+        )
+    ]
+
+
+_TIMELINE_GITHUB_EVENTS = frozenset(
+    {"labeled", "unlabeled", "assigned", "unassigned"}
+)
+
+
+def _github_events_from_timeline(
+    repo: str,
+    instruction_version: str | None,
+    number: int,
+    issue_number: int | None,
+    timeline: list[dict[str, Any]],
+) -> list[dict[str, Any]]:
+    events: list[dict[str, Any]] = []
+    for item in timeline:
+        action = str(item.get("event") or "")
+        if action not in _TIMELINE_GITHUB_EVENTS:
+            continue
+        occurred = (
+            normalize_timestamp(
+                item.get("created_at")
+                or item.get("submitted_at")
+                or item.get("createdAt")
+            )
+            or utc_now()
+        )
+        label = _label_name(item.get("label"))
+        assignee = _assignee_login(item.get("assignee"))
+        sender = _login(item.get("actor") or item.get("user"))
+        events.append(
+            _github_event(
+                repo,
+                instruction_version,
+                occurred_at=occurred,
+                github_event="pull_request",
+                github_action=action,
+                pull_request_number=number,
+                issue_number=issue_number,
+                stable_parts=github_event_id_parts(
+                    repo,
+                    "pull_request",
+                    action,
+                    pull_request_number=number,
+                    issue_number=issue_number,
+                    label=label or None,
+                    assignee=assignee or None,
+                    sender=sender or None,
+                    extra=item.get("id"),
+                ),
+            )
+        )
     return events
 
 
@@ -796,9 +962,10 @@ def _correction_from_review(
     source = "bugbot" if _is_bugbot(review.get("user"), body) else "review"
     rationale = sanitize_text(body, limit=400)
     review_id = review.get("id")
+    sender = _login(review.get("user"))
     event = envelope(
         event_id=stable_event_id(
-            repo, "correction.recorded", "review", number, review_id
+            repo, "correction.recorded", "review", number, review_id, sender
         ),
         event_type="correction.recorded",
         occurred_at=occurred,
@@ -839,9 +1006,16 @@ def _correction_from_comment(
     source = "bugbot" if bugbot else source_hint
     rationale = sanitize_text(body, limit=400)
     review_id = comment.get("pull_request_review_id")
+    sender = _login(user)
     event = envelope(
         event_id=stable_event_id(
-            repo, "correction.recorded", source, number, comment.get("id")
+            repo,
+            "correction.recorded",
+            source,
+            number,
+            comment.get("id"),
+            review_id,
+            sender,
         ),
         event_type="correction.recorded",
         occurred_at=occurred,
@@ -1190,7 +1364,14 @@ def _events_for_workflow(
             pull_request_number=pr_number,
             workflow_name=name,
             workflow_conclusion=conclusion if isinstance(conclusion, str) else None,
-            stable_parts=(repo, "github.event", github_event, run_id),
+            stable_parts=github_event_id_parts(
+                repo,
+                github_event,
+                "completed",
+                pull_request_number=pr_number,
+                run_id=run_id,
+                sender=actor,
+            ),
         )
     ]
     started = run.get("run_started_at") or run.get("created_at")
