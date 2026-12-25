@@ -1,0 +1,89 @@
+# Tier 3: expensive matrix on a release pull request or a manual run.
+# Production repos: pull request into prod. Small repos: workflow_dispatch.
+
+name: release-tests
+
+on:
+  pull_request:
+    branches: [prod]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  matrix:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest]
+        python-version: ["3.12"]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        if: hashFiles('uv.lock') != ''
+
+      - name: Detect stacks
+        id: stack
+        run: python scripts/detect_stack.py > detect-stack.json
+
+      - name: Install
+        env:
+          PYTHON_VERSION: ${{ matrix.python-version }}
+        run: |
+          if [ -f uv.lock ]; then
+            uv sync --frozen || uv sync
+            uv pip install pytest pytest-json-report || uv pip install pytest
+          else
+            python -m pip install --upgrade pip
+            if [ -f requirements.txt ]; then python -m pip install -r requirements.txt; fi
+            if [ -f pyproject.toml ]; then
+              python -m pip install -e ".[dev]" || python -m pip install -e . || true
+            fi
+            python -m pip install pytest pytest-json-report || python -m pip install pytest
+          fi
+
+      - name: Full suite
+        run: |
+          mkdir -p artifacts
+          if [ -f uv.lock ]; then
+            uv run pytest -q --tb=short --junitxml=artifacts/junit.xml
+          elif [ -f pyproject.toml ] || [ -d tests ]; then
+            python -m pytest -q --tb=short --junitxml=artifacts/junit.xml
+          else
+            echo "No Python tests found."
+          fi
+          python - <<'PY'
+          import json, pathlib, subprocess, sys
+          payload = json.loads(pathlib.Path("detect-stack.json").read_text())
+          frontend = payload.get("frontend_dir")
+          if not frontend:
+              raise SystemExit(0)
+          root = pathlib.Path(frontend)
+          package = root / "package.json"
+          if not package.is_file():
+              raise SystemExit(0)
+          scripts = json.loads(package.read_text()).get("scripts") or {}
+          subprocess.check_call(["npm", "ci"], cwd=root)
+          if "test" in scripts:
+              subprocess.check_call(["npm", "test", "--silent"], cwd=root)
+          PY
+
+      - name: Upload structured test report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-test-report-${{ matrix.os }}-${{ matrix.python-version }}
+          path: artifacts/
+          if-no-files-found: warn

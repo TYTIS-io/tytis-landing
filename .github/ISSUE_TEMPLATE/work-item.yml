@@ -1,0 +1,57 @@
+name: Work item
+description: One piece of work. It can be claimed once it is labeled ready.
+title: ""
+labels: []
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: Goal
+      description: What should be true afterwards, and why it matters.
+    validations:
+      required: true
+  - type: textarea
+    id: blocked_by
+    attributes:
+      label: Blocked by
+      description: Issue numbers this waits for. Leave empty if none. The issue is labeled ready once those are closed.
+    validations:
+      required: false
+  - type: textarea
+    id: contract
+    attributes:
+      label: Contract lines
+      description: The contract lines this follows. Say so if one has to change first.
+    validations:
+      required: false
+  - type: textarea
+    id: files
+    attributes:
+      label: Files likely touched
+      description: Issues that list the same files run one after another.
+    validations:
+      required: true
+  - type: textarea
+    id: done
+    attributes:
+      label: Done when
+      description: Checks that can be shown with real output or a screenshot.
+    validations:
+      required: true
+  - type: textarea
+    id: out_of_scope
+    attributes:
+      label: Out of scope
+      description: What this issue will not do.
+    validations:
+      required: false
+  - type: dropdown
+    id: risk
+    attributes:
+      label: Risk level
+      options:
+        - low
+        - medium
+        - high
+    validations:
+      required: true
