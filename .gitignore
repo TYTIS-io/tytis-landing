@@ -2,3 +2,14 @@ node_modules/
 dist/
 .env*
 .DS_Store
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.venv/
+venv/
+artifacts/
+telemetry/events.jsonl
+telemetry/analytics.json
+telemetry/retrospective.md

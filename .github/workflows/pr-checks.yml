@@ -1,0 +1,303 @@
+# Tier 2: fast checks on every pull request.
+# Expensive matrices belong in release-tests.yml.
+
+name: pr-checks
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Detect stacks
+        id: stack
+        run: |
+          mkdir -p artifacts
+          python scripts/detect_stack.py > artifacts/detect-stack.json
+          python - <<'PY'
+          import json, os, pathlib
+          payload = json.loads(pathlib.Path("artifacts/detect-stack.json").read_text())
+          out = pathlib.Path(os.environ["GITHUB_OUTPUT"])
+          def flag(value):
+              return "true" if value else "false"
+          mapping = {
+              "python": flag(payload.get("python")),
+              "python_manager": payload.get("python_manager") or "",
+              "python_lint": payload.get("python_lint") or "",
+              "python_format": payload.get("python_format") or "",
+              "python_types": payload.get("python_types") or "",
+              "frontend_dir": payload.get("frontend_dir") or "",
+              "frontend_lint": payload.get("frontend_lint") or "",
+              "frontend_lockfile": payload.get("frontend_lockfile") or "",
+              "nextjs": flag(payload.get("nextjs")),
+              "adopt_mode": flag(payload.get("adopt_mode")),
+          }
+          with out.open("a", encoding="utf-8") as handle:
+              for key, value in mapping.items():
+                  handle.write(f"{key}={value}\n")
+          PY
+
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        if: steps.stack.outputs.python_manager == 'uv'
+
+      - name: Install Python tools
+        if: steps.stack.outputs.python == 'true'
+        env:
+          PYTHON_MANAGER: ${{ steps.stack.outputs.python_manager }}
+          PYTHON_TYPES: ${{ steps.stack.outputs.python_types }}
+          PYTHON_LINT: ${{ steps.stack.outputs.python_lint }}
+          PYTHON_FORMAT: ${{ steps.stack.outputs.python_format }}
+        run: |
+          if [ "$PYTHON_MANAGER" = "uv" ]; then
+            uv sync --frozen || uv sync
+            uv pip install pip-audit
+            if [ "$PYTHON_TYPES" = "mypy" ]; then uv pip install mypy; fi
+            if [ "$PYTHON_TYPES" = "pyright" ]; then uv pip install pyright; fi
+            if [ "$PYTHON_LINT" = "ruff" ] || [ -n "$PYTHON_FORMAT" ]; then
+              uv pip install ruff
+            fi
+          else
+            python -m pip install --upgrade pip
+            python -m pip install ruff pyright pip-audit
+            if [ -f requirements.txt ]; then python -m pip install -r requirements.txt; fi
+            if [ -f pyproject.toml ]; then
+              python -m pip install -e . || python -m pip install . || true
+            fi
+            if [ "$PYTHON_TYPES" = "mypy" ]; then python -m pip install mypy; fi
+          fi
+
+      - name: Setup Node
+        if: steps.stack.outputs.frontend_dir != ''
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: ${{ steps.stack.outputs.frontend_lockfile || 'package-lock.json' }}
+
+      - name: Install Node packages
+        if: steps.stack.outputs.frontend_dir != ''
+        working-directory: ${{ steps.stack.outputs.frontend_dir }}
+        run: npm ci || npm install
+
+      - name: Format and lint
+        env:
+          PYTHON: ${{ steps.stack.outputs.python }}
+          PYTHON_MANAGER: ${{ steps.stack.outputs.python_manager }}
+          PYTHON_LINT: ${{ steps.stack.outputs.python_lint }}
+          PYTHON_FORMAT: ${{ steps.stack.outputs.python_format }}
+          FRONTEND_DIR: ${{ steps.stack.outputs.frontend_dir }}
+          FRONTEND_LINT: ${{ steps.stack.outputs.frontend_lint }}
+        run: |
+          mkdir -p artifacts
+          status=pass
+          run_py() {
+            if [ "$PYTHON_MANAGER" = "uv" ]; then
+              uv run "$@"
+            else
+              "$@"
+            fi
+          }
+          if [ "$PYTHON" = "true" ]; then
+            if [ "$PYTHON_FORMAT" = "ruff" ]; then
+              run_py ruff format --check . || status=fail
+            fi
+            if [ "$PYTHON_LINT" = "ruff" ]; then
+              run_py ruff check . || status=fail
+            fi
+          fi
+          if [ -n "$FRONTEND_DIR" ]; then
+            if [ "$FRONTEND_LINT" = "npm-run-lint" ]; then
+              (cd "$FRONTEND_DIR" && npm run lint) || status=fail
+            elif [ "$FRONTEND_LINT" = "biome" ]; then
+              (cd "$FRONTEND_DIR" && npx biome check .) || status=fail
+            elif [ "$FRONTEND_LINT" = "eslint" ]; then
+              (cd "$FRONTEND_DIR" && npx eslint .) || status=fail
+            fi
+          fi
+          echo "$status" > artifacts/format-lint.status
+          test "$status" = pass
+
+      - name: Static types
+        env:
+          PYTHON: ${{ steps.stack.outputs.python }}
+          PYTHON_MANAGER: ${{ steps.stack.outputs.python_manager }}
+          PYTHON_TYPES: ${{ steps.stack.outputs.python_types }}
+          FRONTEND_DIR: ${{ steps.stack.outputs.frontend_dir }}
+          NEXTJS: ${{ steps.stack.outputs.nextjs }}
+        run: |
+          status=pass
+          run_py() {
+            if [ "$PYTHON_MANAGER" = "uv" ]; then
+              uv run "$@"
+            else
+              "$@"
+            fi
+          }
+          if [ "$PYTHON" = "true" ]; then
+            if [ "$PYTHON_TYPES" = "mypy" ]; then
+              run_py mypy . || status=fail
+            elif [ "$PYTHON_TYPES" = "pyright" ]; then
+              run_py pyright || status=fail
+            else
+              echo "No Python type checker configured; skip."
+            fi
+          fi
+          if [ -n "$FRONTEND_DIR" ]; then
+            (
+              cd "$FRONTEND_DIR"
+              if [ "$NEXTJS" = "true" ]; then
+                npx next typegen
+              fi
+              if [ -f tsconfig.json ]; then
+                npx tsc --noEmit
+              else
+                echo "No tsconfig.json; skip tsc."
+              fi
+            ) || status=fail
+          fi
+          echo "$status" > artifacts/types.status
+          test "$status" = pass
+
+      - name: Invariants
+        run: |
+          set -o pipefail
+          python scripts/check_invariants.py --json | tee artifacts/invariants.json
+
+      - name: Gitleaks
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          ver=8.30.1
+          file="gitleaks_${ver}_linux_x64.tar.gz"
+          curl -fsSL -o "$file" \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${ver}/${file}"
+          set -o pipefail
+          echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  ${file}" \
+            | sha256sum -c -
+          tar -xzf "$file" gitleaks
+          if [ -n "$BASE_SHA" ]; then
+            ./gitleaks detect --redact --verbose --exit-code 1 --log-opts="${BASE_SHA}..HEAD"
+          else
+            ./gitleaks detect --redact --verbose --exit-code 1
+          fi
+
+      - name: Dependency audit (High/Critical)
+        env:
+          PYTHON: ${{ steps.stack.outputs.python }}
+          PYTHON_MANAGER: ${{ steps.stack.outputs.python_manager }}
+          FRONTEND_DIR: ${{ steps.stack.outputs.frontend_dir }}
+          PIP_AUDIT_FAIL_SEVERITY: high
+        run: |
+          if [ "$PYTHON" = "true" ]; then
+            if [ "$PYTHON_MANAGER" = "uv" ]; then
+              uv run python scripts/pip_audit_gate.py --fail-severity high
+            else
+              python scripts/pip_audit_gate.py --fail-severity high
+            fi
+          fi
+          if [ -n "$FRONTEND_DIR" ]; then
+            (cd "$FRONTEND_DIR" && npm audit --audit-level=high)
+          fi
+
+      - name: Lightweight SAST
+        env:
+          ADOPT_MODE: ${{ steps.stack.outputs.adopt_mode }}
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          set -euo pipefail
+          python -m pip install semgrep
+          mkdir -p artifacts
+          # Record the full-tree scan without writing into the work tree first.
+          # Untracked CI artifacts must not pollute a later baseline scan.
+          semgrep scan --config p/ci --json --output "${RUNNER_TEMP}/semgrep-full.json" || true
+          cp "${RUNNER_TEMP}/semgrep-full.json" artifacts/semgrep-full.json
+          if [ "$ADOPT_MODE" = "true" ] && [ -n "$BASE_REF" ]; then
+            git fetch --no-tags origin "+refs/heads/${BASE_REF}:refs/remotes/origin/${BASE_REF}"
+            git rev-parse --verify "origin/${BASE_REF}"
+            semgrep scan --config p/ci --error --quiet \
+              --exclude artifacts \
+              --baseline-commit "origin/${BASE_REF}"
+          else
+            semgrep scan --config p/ci --error --quiet --exclude artifacts
+          fi
+
+      - name: Check-weakening guard
+        run: |
+          python - <<'PY'
+          import os, subprocess, sys
+          base = os.environ.get("BASE_SHA") or ""
+          if not base:
+              print("No pull request base; skip check-weakening guard.")
+              raise SystemExit(0)
+          diff = subprocess.check_output(["git", "diff", f"{base}...HEAD"], text=True, errors="replace")
+          weakened = []
+          for line in diff.splitlines():
+              if not line.startswith("-") or line.startswith("---"):
+                  continue
+              lowered = line.lower()
+              if "pytest" in lowered and ("--no-cov" in lowered or "skip" in lowered):
+                  weakened.append(line)
+              if "continue-on-error: false" in lowered:
+                  weakened.append(line)
+          deleted = subprocess.check_output(
+              ["git", "diff", "--diff-filter=D", "--name-only", f"{base}...HEAD"],
+              text=True,
+          )
+          for path in deleted.splitlines():
+              if path.startswith(".github/workflows/") and path.endswith((".yml", ".yaml")):
+                  weakened.append(f"deleted workflow {path}")
+          if weakened:
+              print("Check-weakening guard failed:")
+              print("\n".join(weakened))
+              sys.exit(1)
+          print("Check-weakening guard passed.")
+          PY
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+
+      - name: Write validation summary
+        if: always()
+        run: |
+          python - <<'PY'
+          import json, pathlib
+          artifacts = pathlib.Path("artifacts")
+          artifacts.mkdir(exist_ok=True)
+          summary = {
+              "schema_version": 1,
+              "format_lint": (artifacts / "format-lint.status").read_text().strip()
+              if (artifacts / "format-lint.status").exists() else "unknown",
+              "types": (artifacts / "types.status").read_text().strip()
+              if (artifacts / "types.status").exists() else "unknown",
+              "invariants": json.loads((artifacts / "invariants.json").read_text())
+              if (artifacts / "invariants.json").exists() else None,
+          }
+          (artifacts / "validation-summary.json").write_text(json.dumps(summary, indent=2) + "\n")
+          PY
+
+      - name: Upload validation summary
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: validation-summary
+          path: |
+            artifacts/validation-summary.json
+            artifacts/semgrep-full.json
+          if-no-files-found: warn

@@ -1,0 +1,155 @@
+# Passive engineering-process telemetry. Read-only. No secrets.
+# Failures here must not block product work.
+# Batch collection and analytics stay on-demand (workflow_dispatch or just).
+
+name: telemetry-collect
+
+on:
+  issues:
+    types: [opened, closed, reopened, labeled, unlabeled, assigned]
+  pull_request:
+    types: [opened, closed, reopened, synchronize, ready_for_review]
+  pull_request_review:
+    types: [submitted, edited, dismissed]
+  workflow_run:
+    workflows: ["pr-checks", "release-tests", "pr-issue-hygiene"]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      since:
+        description: "Optional ISO date lower bound for collect_github.py"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+  issues: read
+  pull-requests: read
+  actions: read
+
+jobs:
+  capture:
+    if: github.event_name != 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Append JSONL event
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          EVENT_PATH: ${{ github.event_path }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          python - <<'PY'
+          import json, os, pathlib, datetime, hashlib, sys
+          sys.path.insert(0, "telemetry")
+          from validate_events import SECRET_PATTERNS
+
+          event_name = os.environ["EVENT_NAME"]
+          payload = json.loads(pathlib.Path(os.environ["EVENT_PATH"]).read_text())
+          repo = os.environ["REPO"]
+          now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+          version_file = pathlib.Path(".bootstrap-version")
+          bootstrap_version = None
+          if version_file.exists():
+              for line in version_file.read_text().splitlines():
+                  if line.startswith("version:"):
+                      bootstrap_version = line.split(":", 1)[1].strip()
+                      break
+          agents = pathlib.Path("AGENTS.md")
+          agents_sha = hashlib.sha1(agents.read_bytes()).hexdigest() if agents.exists() else None
+          instruction_version = None
+          if bootstrap_version or agents_sha:
+              instruction_version = f"{bootstrap_version or 'unpinned'}+{(agents_sha or 'no-agents')[:12]}"
+
+          event_id_src = "|".join(
+              str(part)
+              for part in (
+                  repo,
+                  event_name,
+                  payload.get("action"),
+                  os.environ.get("SHA"),
+                  os.environ.get("GITHUB_RUN_ID"),
+                  (payload.get("pull_request") or {}).get("number"),
+                  (payload.get("workflow_run") or {}).get("id"),
+                  (payload.get("issue") or {}).get("number"),
+                  (payload.get("label") or {}).get("name"),
+                  (payload.get("review") or {}).get("id"),
+                  (payload.get("assignee") or {}).get("login"),
+                  (payload.get("sender") or {}).get("login"),
+              )
+          )
+          event = {
+              "schema_version": 1,
+              "event_id": hashlib.sha256(event_id_src.encode()).hexdigest()[:32],
+              "event_type": "github.event",
+              "occurred_at": now,
+              "repo": repo,
+              "instruction_version": instruction_version,
+              "github_event": event_name,
+              "github_action": payload.get("action"),
+              "issue_number": (payload.get("issue") or {}).get("number"),
+              "pull_request_number": (payload.get("pull_request") or {}).get("number"),
+              "workflow_name": (payload.get("workflow_run") or {}).get("name"),
+              "workflow_conclusion": (payload.get("workflow_run") or {}).get("conclusion"),
+          }
+          blob = json.dumps(event, separators=(",", ":"))
+          for pattern in SECRET_PATTERNS:
+              if pattern.search(blob):
+                  raise SystemExit("secret pattern detected; refusing to write telemetry")
+          out = pathlib.Path("artifacts")
+          out.mkdir(exist_ok=True)
+          with (out / "events.jsonl").open("a", encoding="utf-8") as handle:
+              handle.write(blob + "\n")
+          PY
+
+      - name: Validate captured event
+        run: python telemetry/validate_events.py artifacts/events.jsonl
+
+      - name: Upload telemetry artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: telemetry-${{ github.run_id }}
+          path: artifacts/events.jsonl
+          if-no-files-found: warn
+          retention-days: 90
+
+  collect:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Collect pull request and CI telemetry
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SINCE: ${{ github.event.inputs.since }}
+        run: |
+          mkdir -p artifacts
+          args=(--repo "$REPO" --out artifacts/events.jsonl --root .)
+          if [ -n "$SINCE" ]; then
+            args+=(--since "$SINCE")
+          fi
+          python telemetry/collect_github.py "${args[@]}"
+          python telemetry/validate_events.py artifacts/events.jsonl
+
+      - name: Upload collected telemetry
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: telemetry-collect-${{ github.run_id }}
+          path: artifacts/events.jsonl
+          if-no-files-found: warn
+          retention-days: 90
