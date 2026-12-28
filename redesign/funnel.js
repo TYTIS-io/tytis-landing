@@ -43,7 +43,7 @@
     document.head.append(s);
   }
 
-  // The steps worth counting. Emails and store names are never sent to PostHog.
+  // The steps worth counting. Emails, names, store names, and phone numbers are never sent to PostHog.
   const once = new Set();
   const first = (name, props) => { if (!once.has(name)) { once.add(name); track(name, { source, ...props }); } };
   document.addEventListener('click', (e) => {
@@ -64,13 +64,16 @@
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
     body: new URLSearchParams(fields),
   });
-  const toNetlify = async (email, store) => {
-    const r = await post('/', { 'form-name': 'pilot', 'bot-field': '', name: '', email, store, message: 'Came from: ' + source });
+  const toNetlify = async (email, name, store, phone) => {
+    const r = await post('/', { 'form-name': 'pilot', 'bot-field': '', email, name, store, phone, message: 'Came from: ' + source });
     // If Netlify hands back this page instead of a receipt, the form was not saved.
     return r.ok && !(await r.text()).includes('id="talk"') ? 'sent' : 'failed';
   };
-  const toLoops = async (email, store) => {
-    const r = await post('https://app.loops.so/api/newsletter-form/' + encodeURIComponent(cfg.loopsFormId), { email, storeName: store, source, userGroup: 'Website lead' });
+  const toLoops = async (email, name, store, phone) => {
+    const fields = { email, firstName: name, source, userGroup: 'Website lead' };
+    if (store) fields.storeName = store;
+    if (phone) fields.phone = phone;
+    const r = await post('https://app.loops.so/api/newsletter-form/' + encodeURIComponent(cfg.loopsFormId), fields);
     return r.ok && (await r.json()).success ? 'sent' : 'failed';
   };
 
@@ -78,9 +81,10 @@
   window.sendLead = async (form) => {
     if (form.elements['bot-field'].value) return 'sent'; // a hidden box only bots fill in
     if (/^(localhost|127\.|192\.168\.|10\.)/.test(location.hostname)) return 'preview';
-    const email = form.elements.email.value.trim(), store = form.elements.store.value.trim();
+    const email = form.elements.email.value.trim(), name = form.elements.name.value.trim();
+    const store = form.elements.store.value.trim(), phone = form.elements.phone.value.trim();
     const safe = (p) => p.catch(() => 'failed');
-    const [saved, loops] = await Promise.all([safe(toNetlify(email, store)), cfg.loopsFormId ? safe(toLoops(email, store)) : 'off']);
+    const [saved, loops] = await Promise.all([safe(toNetlify(email, name, store, phone)), cfg.loopsFormId ? safe(toLoops(email, name, store, phone)) : 'off']);
     const ok = saved === 'sent' || loops === 'sent';
     track(ok ? 'lead_sent' : 'lead_failed', { source, netlify: saved, loops }, { send_instantly: true, transport: 'sendBeacon' });
     return ok ? 'sent' : 'failed';
